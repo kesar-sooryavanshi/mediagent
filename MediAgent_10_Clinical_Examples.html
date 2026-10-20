@@ -1,0 +1,1076 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Clinix (MediAgent) — 10 Clinical Triage Examples & Report Guide</title>
+  <style>
+    @page {
+      size: A4;
+      margin: 12mm 14mm 12mm 14mm;
+      @bottom-right {
+        content: counter(page);
+      }
+    }
+    
+    * {
+      box-sizing: border-box;
+      -webkit-print-color-adjust: exact;
+      print-color-adjust: exact;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      color: #0f172a;
+      background-color: #ffffff;
+      line-height: 1.4;
+      font-size: 10pt;
+      margin: 0;
+      padding: 0;
+    }
+
+    /* Cover / Header section */
+    .header-banner {
+      border-bottom: 2px solid #0284c7;
+      padding-bottom: 8px;
+      margin-bottom: 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+    }
+
+    .brand-title {
+      font-size: 18pt;
+      font-weight: 800;
+      color: #0f172a;
+      letter-spacing: -0.5px;
+      margin: 0;
+    }
+
+    .brand-subtitle {
+      font-size: 9.5pt;
+      color: #0284c7;
+      font-weight: 600;
+      margin-top: 2px;
+    }
+
+    .badge-doc {
+      background: #f0f9ff;
+      border: 1px solid #bae6fd;
+      color: #0369a1;
+      font-size: 8pt;
+      font-weight: 700;
+      padding: 3px 8px;
+      border-radius: 6px;
+      text-transform: uppercase;
+    }
+
+    .disclaimer-box {
+      background: #fffbeb;
+      border: 1px solid #fde68a;
+      border-left: 4px solid #f59e0b;
+      padding: 8px 12px;
+      border-radius: 6px;
+      font-size: 8pt;
+      color: #92400e;
+      margin-bottom: 14px;
+    }
+
+    /* Workflow guide */
+    .workflow-guide {
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 8px;
+      padding: 10px 14px;
+      margin-bottom: 14px;
+    }
+
+    .workflow-guide h3 {
+      margin-top: 0;
+      margin-bottom: 6px;
+      font-size: 11pt;
+      color: #0f172a;
+    }
+
+    .steps-container {
+      display: flex;
+      gap: 10px;
+      justify-content: space-between;
+      margin-top: 8px;
+    }
+
+    .step-card {
+      flex: 1;
+      background: #ffffff;
+      border: 1px solid #cbd5e1;
+      border-radius: 6px;
+      padding: 6px 8px;
+      font-size: 8pt;
+    }
+
+    .step-num {
+      font-weight: 800;
+      color: #0284c7;
+      font-size: 8.5pt;
+      margin-bottom: 2px;
+    }
+
+    /* Example card */
+    .example-container {
+      page-break-before: always;
+      break-before: page;
+      margin-bottom: 0;
+      padding-top: 4px;
+    }
+
+    .example-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: #0f172a;
+      color: #ffffff;
+      padding: 8px 12px;
+      border-radius: 6px 6px 0 0;
+    }
+
+    .example-title {
+      font-size: 11.5pt;
+      font-weight: 700;
+      margin: 0;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .esi-tag {
+      font-size: 8pt;
+      font-weight: 800;
+      padding: 2.5px 7px;
+      border-radius: 4px;
+      text-transform: uppercase;
+      font-family: monospace;
+    }
+
+    .esi-1 { background: #fee2e2; color: #991b1b; border: 1px solid #f87171; }
+    .esi-2 { background: #fef3c7; color: #92400e; border: 1px solid #fbbf24; }
+    .esi-3 { background: #fef9c3; color: #854d0e; border: 1px solid #facc15; }
+    .esi-4 { background: #e0f2fe; color: #075985; border: 1px solid #38bdf8; }
+    .esi-5 { background: #dcfce7; color: #166534; border: 1px solid #4ade80; }
+
+    .example-body {
+      border: 1px solid #cbd5e1;
+      border-top: none;
+      border-radius: 0 0 6px 6px;
+      padding: 12px;
+      background: #ffffff;
+    }
+
+    /* Tables */
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-bottom: 10px;
+      font-size: 8.5pt;
+    }
+
+    th, td {
+      border: 1px solid #e2e8f0;
+      padding: 4px 7px;
+      text-align: left;
+      vertical-align: top;
+    }
+
+    th {
+      background: #f1f5f9;
+      font-weight: 700;
+      color: #334155;
+      font-size: 8pt;
+      text-transform: uppercase;
+    }
+
+    .section-label {
+      font-size: 9pt;
+      font-weight: 700;
+      color: #0369a1;
+      margin-top: 8px;
+      margin-bottom: 4px;
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    /* Vitals grid */
+    .vitals-grid {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 6px;
+      background: #f8fafc;
+      padding: 6px 8px;
+      border-radius: 6px;
+      border: 1px solid #e2e8f0;
+      margin-bottom: 10px;
+      font-size: 8pt;
+      text-align: center;
+    }
+
+    .vital-item strong {
+      display: block;
+      color: #64748b;
+      font-size: 7pt;
+      text-transform: uppercase;
+    }
+
+    .vital-item span {
+      font-size: 9.5pt;
+      font-weight: 800;
+      color: #0f172a;
+      font-family: monospace;
+    }
+
+    /* AI output summary box */
+    .ai-output-box {
+      background: #f0fdf4;
+      border: 1px solid #bbf7d0;
+      border-radius: 6px;
+      padding: 8px 10px;
+      font-size: 8pt;
+      color: #14532d;
+      margin-top: 8px;
+    }
+
+    .ai-output-box h4 {
+      margin: 0 0 5px 0;
+      font-size: 9pt;
+      color: #166534;
+      display: flex;
+      justify-content: space-between;
+    }
+
+    .ai-output-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+    }
+
+    .ai-agent-item {
+      background: #ffffff;
+      border: 1px solid #dcfce7;
+      padding: 5px 7px;
+      border-radius: 4px;
+    }
+
+    .ai-agent-name {
+      font-weight: 700;
+      color: #0f766e;
+      font-size: 7.5pt;
+    }
+
+    .toc-table td {
+      padding: 4px 8px;
+      font-size: 8pt;
+    }
+    .toc-table th {
+      padding: 5px 8px;
+      font-size: 7.5pt;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Cover / Header -->
+  <div class="header-banner">
+    <div>
+      <h1 class="brand-title">CLINIX (MediAgent)</h1>
+      <div class="brand-subtitle">Clinical AI Triage & Multi-Agent Decision Support Platform</div>
+    </div>
+    <div class="badge-doc">Official Testing & Report Guide</div>
+  </div>
+
+  <div class="disclaimer-box">
+    <strong>RESEARCH & PROTOCOL NOTICE:</strong> MediAgent is a clinical decision support research prototype built on a collaborative 6-agent AI architecture (Agents A through F) with Human-in-the-Loop governance. All generated recommendations require final clinical evaluation and sign-off by a licensed clinician.
+  </div>
+
+  <!-- 4-Step Instructions to Export to PDF -->
+  <div class="workflow-guide">
+    <h3>🚀 How to Generate & Download Reports as PDF in the Application</h3>
+    <p style="margin: 0 0 10px 0; font-size: 9pt; color: #475569;">
+      Open your browser at <a href="http://localhost:3000" style="color: #0284c7; text-decoration: none; font-weight: bold;">http://localhost:3000</a> and follow these 4 quick steps:
+    </p>
+    <div class="steps-container">
+      <div class="step-card">
+        <div class="step-num">STEP 1: Intake</div>
+        Click <strong>"Patient Intake"</strong>. Copy and paste the patient fields from any example below and click <strong>"Submit Case & Start Triage"</strong>.
+      </div>
+      <div class="step-card">
+        <div class="step-num">STEP 2: Execute</div>
+        On the <strong>AI Assessment Hub</strong>, click <strong>"Execute Workflow"</strong>. Watch all 6 agents execute in real time.
+      </div>
+      <div class="step-card">
+        <div class="step-num">STEP 3: Report</div>
+        Click <strong>"View Clinical Report"</strong> to inspect the evidence-grounded diagnosis, citations, and ESI recommendation.
+      </div>
+      <div class="step-card">
+        <div class="step-num">STEP 4: PDF Export</div>
+        Click the <strong>"Print / PDF"</strong> button (top-right). In the browser dialog, select <strong>"Save as PDF"</strong> and click <strong>Save</strong>!
+      </div>
+    </div>
+  </div>
+
+  <!-- Table of Contents -->
+  <h3 style="margin-top: 18px; margin-bottom: 8px; font-size: 11pt; color: #0f172a;">📑 10 Clinical Testing Scenarios Overview</h3>
+  <table class="toc-table" style="margin-bottom: 30px;">
+    <thead>
+      <tr>
+        <th style="width: 5%;">#</th>
+        <th style="width: 35%;">Clinical Scenario</th>
+        <th style="width: 15%;">Expected ESI</th>
+        <th style="width: 45%;">Key Clinical Findings & Trigger Criteria</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td>1</td>
+        <td><strong>Acute Coronary Syndrome (STEMI)</strong></td>
+        <td><span class="esi-tag esi-2">ESI Level 2</span></td>
+        <td>Substernal crushing chest pain, diaphoresis, radiating to jaw/arm. High risk for acute MI.</td>
+      </tr>
+      <tr>
+        <td>2</td>
+        <td><strong>Severe Sepsis / Septic Shock</strong></td>
+        <td><span class="esi-tag esi-1">ESI Level 1 / 2</span></td>
+        <td>High fever (39.4°C), severe hypotension (BP 88/54), tachycardia (124 bpm), altered sensorium.</td>
+      </tr>
+      <tr>
+        <td>3</td>
+        <td><strong>Acute Severe Asthma Attack</strong></td>
+        <td><span class="esi-tag esi-2">ESI Level 2</span></td>
+        <td>Severe dyspnea, accessory muscle use, refractory to inhalers, hypoxemia (SpO2 88%).</td>
+      </tr>
+      <tr>
+        <td>4</td>
+        <td><strong>Acute Ischemic Stroke (FAST+)</strong></td>
+        <td><span class="esi-tag esi-2">ESI Level 2</span></td>
+        <td>Sudden right hemiparesis, facial droop, dysarthria within 50 min thrombolytic window.</td>
+      </tr>
+      <tr>
+        <td>5</td>
+        <td><strong>Severe Anaphylaxis with Stridor</strong></td>
+        <td><span class="esi-tag esi-1">ESI Level 1</span></td>
+        <td>Peanut ingestion, upper airway stridor, angioedema, hypotension (BP 82/48). Immediate resuscitation.</td>
+      </tr>
+      <tr>
+        <td>6</td>
+        <td><strong>Acute Appendicitis</strong></td>
+        <td><span class="esi-tag esi-3">ESI Level 3</span></td>
+        <td>Migratory RLQ pain, low-grade fever, vomiting. Stable vitals; requires CT/US, IV meds, labs.</td>
+      </tr>
+      <tr>
+        <td>7</td>
+        <td><strong>Acute Pyelonephritis</strong></td>
+        <td><span class="esi-tag esi-3">ESI Level 3</span></td>
+        <td>Right flank pain, costovertebral tenderness, fever (38.8°C), dysuria. Multiple resources required.</td>
+      </tr>
+      <tr>
+        <td>8</td>
+        <td><strong>Wrist Fracture (Colles' Fracture)</strong></td>
+        <td><span class="esi-tag esi-4">ESI Level 4</span></td>
+        <td>Fall on outstretched hand (FOOSH), dorsal wrist swelling, neurovascularly intact. 1 resource (X-ray).</td>
+      </tr>
+      <tr>
+        <td>9</td>
+        <td><strong>Forearm Laceration</strong></td>
+        <td><span class="esi-tag esi-4">ESI Level 4</span></td>
+        <td>4cm broken glass laceration, controlled bleeding, neurovascularly intact. 1 resource (Suturing).</td>
+      </tr>
+      <tr>
+        <td>10</td>
+        <td><strong>Upper Respiratory Tract Infection</strong></td>
+        <td><span class="esi-tag esi-5">ESI Level 5</span></td>
+        <td>Nasal congestion, scratchy throat, normal vitals, no respiratory distress. Zero emergency resources.</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <!-- EXAMPLE 1 -->
+  <div class="example-container">
+    <div class="example-header">
+      <div class="example-title">Example 1: Acute Coronary Syndrome (STEMI / High-Risk Chest Pain)</div>
+      <span class="esi-tag esi-2">ESI Level 2 (Emergent / High Risk)</span>
+    </div>
+    <div class="example-body">
+      <div class="section-label">📋 Form Inputs for Patient Intake Workspace</div>
+      <table>
+        <tr>
+          <th style="width: 25%;">Demographics (Step 1)</th>
+          <td><strong>Age:</strong> 58 &nbsp;|&nbsp; <strong>Gender:</strong> Male &nbsp;|&nbsp; <strong>Language:</strong> English &nbsp;|&nbsp; <strong>Encounter:</strong> Emergency Department</td>
+        </tr>
+        <tr>
+          <th>Chief Complaint (Step 2)</th>
+          <td>Crushing substernal chest pressure radiating to left arm and jaw</td>
+        </tr>
+        <tr>
+          <th>Symptoms (Step 2)</th>
+          <td>Crushing central chest pain, heavy squeezing sensation, radiating to left shoulder, jaw, and left arm. Accompanied by cold diaphoresis, shortness of breath, and mild nausea. Started 45 minutes ago while shoveling snow.</td>
+        </tr>
+        <tr>
+          <th>Onset & Severity</th>
+          <td><strong>Onset:</strong> 45 minutes ago &nbsp;|&nbsp; <strong>Severity:</strong> 9/10 &nbsp;|&nbsp; <strong>Progression:</strong> Constant and worsening</td>
+        </tr>
+        <tr>
+          <th>Medical History (Step 3)</th>
+          <td>Hypertension, Hyperlipidemia, 25 pack-year smoking history</td>
+        </tr>
+        <tr>
+          <th>Medications & Allergies</th>
+          <td><strong>Meds:</strong> Atorvastatin 40mg daily, Lisinopril 20mg daily &nbsp;|&nbsp; <strong>Allergies:</strong> Aspirin (Causes severe urticaria/hives)</td>
+        </tr>
+      </table>
+
+      <div class="section-label">❤️ Vital Signs (Step 4)</div>
+      <div class="vitals-grid">
+        <div class="vital-item"><strong>Temperature</strong><span>37.1 °C</span></div>
+        <div class="vital-item"><strong>Heart Rate</strong><span>108 bpm</span></div>
+        <div class="vital-item"><strong>Blood Pressure</strong><span>168/98 mmHg</span></div>
+        <div class="vital-item"><strong>Respiration</strong><span>22 /min</span></div>
+        <div class="vital-item"><strong>SpO2</strong><span>94.0 %</span></div>
+      </div>
+
+      <div class="ai-output-box">
+        <h4>🤖 Expected Multi-Agent AI Assessment & Report Output <span>Verified by Critic</span></h4>
+        <div class="ai-output-grid">
+          <div class="ai-agent-item">
+            <div class="ai-agent-name">Agent B: Acuity & ESI Reasoner</div>
+            <strong>ESI Level 2</strong>. High-risk chest pain meeting acute myocardial ischemia criteria. Urgent 12-lead ECG and troponin indicated.
+          </div>
+          <div class="ai-agent-item">
+            <div class="ai-agent-name">Agent C: Evidence Retrieval (RAG)</div>
+            Cited: <em>Emergency Severity Index Handbook: Section 2 (High Risk Chest Pain Protocol)</em>. Score: 0.94.
+          </div>
+          <div class="ai-agent-item">
+            <div class="ai-agent-name">Agent D: Safety & Contraindications</div>
+            <strong>CRITICAL ALERT:</strong> Patient has documented Aspirin allergy; avoid standard ASA loading dose or use P2Y12 inhibitor alternate.
+          </div>
+          <div class="ai-agent-item">
+            <div class="ai-agent-name">Agent F: Report & Verification</div>
+            Draft generated. 100% citations verified against RAG index. Sent to Clinician Review queue.
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- EXAMPLE 2 -->
+  <div class="example-container">
+    <div class="example-header">
+      <div class="example-title">Example 2: Severe Sepsis / Septic Shock</div>
+      <span class="esi-tag esi-1">ESI Level 1 / 2 (Critical Resuscitation)</span>
+    </div>
+    <div class="example-body">
+      <div class="section-label">📋 Form Inputs for Patient Intake Workspace</div>
+      <table>
+        <tr>
+          <th style="width: 25%;">Demographics (Step 1)</th>
+          <td><strong>Age:</strong> 72 &nbsp;|&nbsp; <strong>Gender:</strong> Female &nbsp;|&nbsp; <strong>Language:</strong> English &nbsp;|&nbsp; <strong>Encounter:</strong> Emergency Department</td>
+        </tr>
+        <tr>
+          <th>Chief Complaint (Step 2)</th>
+          <td>High fever, severe rigors, confusion, and dark cloudy urine</td>
+        </tr>
+        <tr>
+          <th>Symptoms (Step 2)</th>
+          <td>Patient found by family lethargic, shivering violently with teeth chattering. Reports dysuria and foul-smelling urine for 3 days. Generalized weakness and altered mental status compared to baseline.</td>
+        </tr>
+        <tr>
+          <th>Onset & Severity</th>
+          <td><strong>Onset:</strong> 3 days, acute deterioration last 6 hours &nbsp;|&nbsp; <strong>Severity:</strong> 8/10 &nbsp;|&nbsp; <strong>Progression:</strong> Rapidly worsening confusion</td>
+        </tr>
+        <tr>
+          <th>Medical History (Step 3)</th>
+          <td>Type 2 Diabetes Mellitus, Recurrent UTIs, Chronic Kidney Disease Stage 3</td>
+        </tr>
+        <tr>
+          <th>Medications & Allergies</th>
+          <td><strong>Meds:</strong> Metformin 500mg, Glipizide 5mg &nbsp;|&nbsp; <strong>Allergies:</strong> Ciprofloxacin</td>
+        </tr>
+      </table>
+
+      <div class="section-label">❤️ Vital Signs (Step 4)</div>
+      <div class="vitals-grid">
+        <div class="vital-item"><strong>Temperature</strong><span>39.4 °C</span></div>
+        <div class="vital-item"><strong>Heart Rate</strong><span>124 bpm</span></div>
+        <div class="vital-item"><strong>Blood Pressure</strong><span>88/54 mmHg</span></div>
+        <div class="vital-item"><strong>Respiration</strong><span>26 /min</span></div>
+        <div class="vital-item"><strong>SpO2</strong><span>93.0 %</span></div>
+      </div>
+
+      <div class="ai-output-box">
+        <h4>🤖 Expected Multi-Agent AI Assessment & Report Output <span>Verified by Critic</span></h4>
+        <div class="ai-output-grid">
+          <div class="ai-agent-item">
+            <div class="ai-agent-name">Agent B: Acuity & ESI Reasoner</div>
+            <strong>ESI Level 1 / 2</strong>. Hemodynamic collapse (SBP < 90) + SIRS criteria + altered sensorium indicates septic shock.
+          </div>
+          <div class="ai-agent-item">
+            <div class="ai-agent-name">Agent C: Evidence Retrieval (RAG)</div>
+            Cited: <em>Surviving Sepsis Campaign: Hour-1 Bundle & Fluid Resuscitation Protocol</em>.
+          </div>
+          <div class="ai-agent-item">
+            <div class="ai-agent-name">Agent D: Safety & Contraindications</div>
+            <strong>RED FLAG:</strong> Profound hypotension; hold oral hypoglycemics (Metformin toxicity risk in CKD/hypoxia); immediate IV fluids.
+          </div>
+          <div class="ai-agent-item">
+            <div class="ai-agent-name">Agent F: Report & Verification</div>
+            Immediate bedside clinician alert recommended. Full sepsis lab panel & blood cultures triggered.
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- EXAMPLE 3 -->
+  <div class="example-container">
+    <div class="example-header">
+      <div class="example-title">Example 3: Acute Severe Asthma Exacerbation</div>
+      <span class="esi-tag esi-2">ESI Level 2 (Danger Zone Vitals)</span>
+    </div>
+    <div class="example-body">
+      <div class="section-label">📋 Form Inputs for Patient Intake Workspace</div>
+      <table>
+        <tr>
+          <th style="width: 25%;">Demographics (Step 1)</th>
+          <td><strong>Age:</strong> 24 &nbsp;|&nbsp; <strong>Gender:</strong> Female &nbsp;|&nbsp; <strong>Language:</strong> English &nbsp;|&nbsp; <strong>Encounter:</strong> Emergency Department</td>
+        </tr>
+        <tr>
+          <th>Chief Complaint (Step 2)</th>
+          <td>Severe dyspnea, wheezing, and inability to speak in sentences</td>
+        </tr>
+        <tr>
+          <th>Symptoms (Step 2)</th>
+          <td>Sudden acute asthma attack triggered by dust exposure. Speaking only in 1-word gasps, visible intercostal retractions and suprasternal notch indrawing. Used Albuterol MDI 6 puffs with zero relief.</td>
+        </tr>
+        <tr>
+          <th>Onset & Severity</th>
+          <td><strong>Onset:</strong> 2 hours ago &nbsp;|&nbsp; <strong>Severity:</strong> 9/10 &nbsp;|&nbsp; <strong>Progression:</strong> Severe progressive respiratory fatigue</td>
+        </tr>
+        <tr>
+          <th>Medical History (Step 3)</th>
+          <td>Brittle Asthma with prior ICU admission, Allergic Rhinitis</td>
+        </tr>
+        <tr>
+          <th>Medications & Allergies</th>
+          <td><strong>Meds:</strong> Fluticasone/Salmeterol 250/50, Montelukast 10mg, Albuterol PRN &nbsp;|&nbsp; <strong>Allergies:</strong> NKDA</td>
+        </tr>
+      </table>
+
+      <div class="section-label">❤️ Vital Signs (Step 4)</div>
+      <div class="vitals-grid">
+        <div class="vital-item"><strong>Temperature</strong><span>36.9 °C</span></div>
+        <div class="vital-item"><strong>Heart Rate</strong><span>128 bpm</span></div>
+        <div class="vital-item"><strong>Blood Pressure</strong><span>138/86 mmHg</span></div>
+        <div class="vital-item"><strong>Respiration</strong><span>32 /min</span></div>
+        <div class="vital-item"><strong>SpO2</strong><span>88.0 %</span></div>
+      </div>
+
+      <div class="ai-output-box">
+        <h4>🤖 Expected Multi-Agent AI Assessment & Report Output <span>Verified by Critic</span></h4>
+        <div class="ai-output-grid">
+          <div class="ai-agent-item">
+            <div class="ai-agent-name">Agent B: Acuity & ESI Reasoner</div>
+            <strong>ESI Level 2</strong>. Danger zone vitals: SpO2 88% on room air, RR 32, marked work of breathing. High risk of respiratory exhaustion.
+          </div>
+          <div class="ai-agent-item">
+            <div class="ai-agent-name">Agent C: Evidence Retrieval (RAG)</div>
+            Cited: <em>GINA & ESI Respiratory Distress Protocols: Continuous Albuterol/Ipratropium + IV Corticosteroids</em>.
+          </div>
+          <div class="ai-agent-item">
+            <div class="ai-agent-name">Agent D: Safety & Contraindications</div>
+            <strong>WARNING:</strong> Prior ICU admission indicates high risk of sudden fatal asthma. Prepare non-invasive ventilation / intubation gear.
+          </div>
+          <div class="ai-agent-item">
+            <div class="ai-agent-name">Agent F: Report & Verification</div>
+            Recommendation: Immediate triage bay nebulizer, high-flow oxygen, arterial blood gas evaluation.
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- EXAMPLE 4 -->
+  <div class="example-container">
+    <div class="example-header">
+      <div class="example-title">Example 4: Acute Ischemic Stroke (FAST Positive)</div>
+      <span class="esi-tag esi-2">ESI Level 2 (Time-Sensitive Neurological Emergency)</span>
+    </div>
+    <div class="example-body">
+      <div class="section-label">📋 Form Inputs for Patient Intake Workspace</div>
+      <table>
+        <tr>
+          <th style="width: 25%;">Demographics (Step 1)</th>
+          <td><strong>Age:</strong> 66 &nbsp;|&nbsp; <strong>Gender:</strong> Male &nbsp;|&nbsp; <strong>Language:</strong> English &nbsp;|&nbsp; <strong>Encounter:</strong> Emergency Department</td>
+        </tr>
+        <tr>
+          <th>Chief Complaint (Step 2)</th>
+          <td>Sudden right-sided facial droop, arm weakness, and slurred speech</td>
+        </tr>
+        <tr>
+          <th>Symptoms (Step 2)</th>
+          <td>Last known well was exactly 50 minutes ago while eating lunch. Suddenly dropped coffee cup with right hand, right facial weakness, and expressive aphasia/dysarthria. No headache or head trauma.</td>
+        </tr>
+        <tr>
+          <th>Onset & Severity</th>
+          <td><strong>Onset:</strong> 50 minutes ago (Last Known Well 12:15 PM) &nbsp;|&nbsp; <strong>Severity:</strong> 8/10 &nbsp;|&nbsp; <strong>Progression:</strong> Persistent deficit</td>
+        </tr>
+        <tr>
+          <th>Medical History (Step 3)</th>
+          <td>Atrial Fibrillation, Ischemic Heart Disease, Hypertension</td>
+        </tr>
+        <tr>
+          <th>Medications & Allergies</th>
+          <td><strong>Meds:</strong> Apixaban 5mg twice daily, Bisoprolol 5mg daily &nbsp;|&nbsp; <strong>Allergies:</strong> Sulfa Drugs</td>
+        </tr>
+      </table>
+
+      <div class="section-label">❤️ Vital Signs (Step 4)</div>
+      <div class="vitals-grid">
+        <div class="vital-item"><strong>Temperature</strong><span>36.8 °C</span></div>
+        <div class="vital-item"><strong>Heart Rate</strong><span>88 bpm</span></div>
+        <div class="vital-item"><strong>Blood Pressure</strong><span>178/102 mmHg</span></div>
+        <div class="vital-item"><strong>Respiration</strong><span>18 /min</span></div>
+        <div class="vital-item"><strong>SpO2</strong><span>97.0 %</span></div>
+      </div>
+
+      <div class="ai-output-box">
+        <h4>🤖 Expected Multi-Agent AI Assessment & Report Output <span>Verified by Critic</span></h4>
+        <div class="ai-output-grid">
+          <div class="ai-agent-item">
+            <div class="ai-agent-name">Agent B: Acuity & ESI Reasoner</div>
+            <strong>ESI Level 2</strong>. Code Stroke pathway. Symptom onset < 4.5 hours; candidate for emergency neuroimaging and thrombectomy.
+          </div>
+          <div class="ai-agent-item">
+            <div class="ai-agent-name">Agent C: Evidence Retrieval (RAG)</div>
+            Cited: <em>AHA/ASA Stroke Guidelines: Rapid non-contrast Head CT and CT Angiography door-to-needle window</em>.
+          </div>
+          <div class="ai-agent-item">
+            <div class="ai-agent-name">Agent D: Safety & Contraindications</div>
+            <strong>MEDICATION ALERT:</strong> Patient is actively on Apixaban (NOAC/DOAC), affecting IV thrombolytic eligibility; urgent vascular consult.
+          </div>
+          <div class="ai-agent-item">
+            <div class="ai-agent-name">Agent F: Report & Verification</div>
+            Immediate transfer to CT scanner. Point-of-care glucose and INR/anti-Xa ordered.
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- EXAMPLE 5 -->
+  <div class="example-container">
+    <div class="example-header">
+      <div class="example-title">Example 5: Severe Anaphylaxis with Airway Stridor</div>
+      <span class="esi-tag esi-1">ESI Level 1 (Immediate Life Threat)</span>
+    </div>
+    <div class="example-body">
+      <div class="section-label">📋 Form Inputs for Patient Intake Workspace</div>
+      <table>
+        <tr>
+          <th style="width: 25%;">Demographics (Step 1)</th>
+          <td><strong>Age:</strong> 31 &nbsp;|&nbsp; <strong>Gender:</strong> Male &nbsp;|&nbsp; <strong>Language:</strong> English &nbsp;|&nbsp; <strong>Encounter:</strong> Emergency Department</td>
+        </tr>
+        <tr>
+          <th>Chief Complaint (Step 2)</th>
+          <td>Throat tightness, swollen lips, audible stridor, and full-body hives</td>
+        </tr>
+        <tr>
+          <th>Symptoms (Step 2)</th>
+          <td>Accidental ingestion of peanut-containing sauce at restaurant 20 minutes ago. Rapid onset of generalized pruritus, urticaria, profound lip and tongue swelling, inspiratory stridor, and dizziness upon standing.</td>
+        </tr>
+        <tr>
+          <th>Onset & Severity</th>
+          <td><strong>Onset:</strong> 20 minutes ago &nbsp;|&nbsp; <strong>Severity:</strong> 10/10 &nbsp;|&nbsp; <strong>Progression:</strong> Accelerating airway compromise</td>
+        </tr>
+        <tr>
+          <th>Medical History (Step 3)</th>
+          <td>Peanut Allergy, Mild Eczema</td>
+        </tr>
+        <tr>
+          <th>Medications & Allergies</th>
+          <td><strong>Meds:</strong> None on hand (EpiPen expired) &nbsp;|&nbsp; <strong>Allergies:</strong> Peanuts, Tree Nuts</td>
+        </tr>
+      </table>
+
+      <div class="section-label">❤️ Vital Signs (Step 4)</div>
+      <div class="vitals-grid">
+        <div class="vital-item"><strong>Temperature</strong><span>36.7 °C</span></div>
+        <div class="vital-item"><strong>Heart Rate</strong><span>132 bpm</span></div>
+        <div class="vital-item"><strong>Blood Pressure</strong><span>82/48 mmHg</span></div>
+        <div class="vital-item"><strong>Respiration</strong><span>28 /min</span></div>
+        <div class="vital-item"><strong>SpO2</strong><span>91.0 %</span></div>
+      </div>
+
+      <div class="ai-output-box">
+        <h4>🤖 Expected Multi-Agent AI Assessment & Report Output <span>Verified by Critic</span></h4>
+        <div class="ai-output-grid">
+          <div class="ai-agent-item">
+            <div class="ai-agent-name">Agent B: Acuity & ESI Reasoner</div>
+            <strong>ESI Level 1</strong>. Immediate airway resuscitation required. Inspiratory stridor + profound hypotension represents anaphylactic shock.
+          </div>
+          <div class="ai-agent-item">
+            <div class="ai-agent-name">Agent C: Evidence Retrieval (RAG)</div>
+            Cited: <em>World Allergy Organization Anaphylaxis Guidelines: Immediate IM Epinephrine 0.3-0.5mg anterolateral thigh</em>.
+          </div>
+          <div class="ai-agent-item">
+            <div class="ai-agent-name">Agent D: Safety & Contraindications</div>
+            <strong>RED FLAG AIRWAY COLLAPSE:</strong> Do not delay epinephrine. Prepare bag-valve-mask and surgical airway backup immediately.
+          </div>
+          <div class="ai-agent-item">
+            <div class="ai-agent-name">Agent F: Report & Verification</div>
+            Critical escalation flag to emergency attending. Rapid sequence intubation team notified.
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- EXAMPLE 6 -->
+  <div class="example-container">
+    <div class="example-header">
+      <div class="example-title">Example 6: Acute Appendicitis / Acute Abdomen</div>
+      <span class="esi-tag esi-3">ESI Level 3 (Urgent / 2+ Resources)</span>
+    </div>
+    <div class="example-body">
+      <div class="section-label">📋 Form Inputs for Patient Intake Workspace</div>
+      <table>
+        <tr>
+          <th style="width: 25%;">Demographics (Step 1)</th>
+          <td><strong>Age:</strong> 19 &nbsp;|&nbsp; <strong>Gender:</strong> Female &nbsp;|&nbsp; <strong>Language:</strong> English &nbsp;|&nbsp; <strong>Encounter:</strong> Emergency Department</td>
+        </tr>
+        <tr>
+          <th>Chief Complaint (Step 2)</th>
+          <td>Severe right lower quadrant abdominal pain with fever and nausea</td>
+        </tr>
+        <tr>
+          <th>Symptoms (Step 2)</th>
+          <td>Pain began periumbilically 14 hours ago and migrated to right lower quadrant (McBurney's point). Worse with movement and coughing. Associated with anorexia, 2 episodes of non-bilious vomiting, and low-grade fever.</td>
+        </tr>
+        <tr>
+          <th>Onset & Severity</th>
+          <td><strong>Onset:</strong> 14 hours ago &nbsp;|&nbsp; <strong>Severity:</strong> 7/10 &nbsp;|&nbsp; <strong>Progression:</strong> Migrated from umbilical to sharp RLQ pain</td>
+        </tr>
+        <tr>
+          <th>Medical History (Step 3)</th>
+          <td>None, healthy young adult</td>
+        </tr>
+        <tr>
+          <th>Medications & Allergies</th>
+          <td><strong>Meds:</strong> Oral Contraceptive Pill &nbsp;|&nbsp; <strong>Allergies:</strong> NKDA</td>
+        </tr>
+      </table>
+
+      <div class="section-label">❤️ Vital Signs (Step 4)</div>
+      <div class="vitals-grid">
+        <div class="vital-item"><strong>Temperature</strong><span>38.2 °C</span></div>
+        <div class="vital-item"><strong>Heart Rate</strong><span>96 bpm</span></div>
+        <div class="vital-item"><strong>Blood Pressure</strong><span>118/74 mmHg</span></div>
+        <div class="vital-item"><strong>Respiration</strong><span>18 /min</span></div>
+        <div class="vital-item"><strong>SpO2</strong><span>99.0 %</span></div>
+      </div>
+
+      <div class="ai-output-box">
+        <h4>🤖 Expected Multi-Agent AI Assessment & Report Output <span>Verified by Critic</span></h4>
+        <div class="ai-output-grid">
+          <div class="ai-agent-item">
+            <div class="ai-agent-name">Agent B: Acuity & ESI Reasoner</div>
+            <strong>ESI Level 3</strong>. Vital signs currently stable. Requires multiple diagnostic resources: CBC/CRP, Urinalysis, Abdominal Ultrasound/CT.
+          </div>
+          <div class="ai-agent-item">
+            <div class="ai-agent-name">Agent C: Evidence Retrieval (RAG)</div>
+            Cited: <em>ESI Algorithm Resource Utilization Rules: Multiple resource requirement qualifies patient as ESI Level 3</em>.
+          </div>
+          <div class="ai-agent-item">
+            <div class="ai-agent-name">Agent D: Safety & Contraindications</div>
+            <strong>MANDATORY PROTOCOL:</strong> Urine beta-hCG pregnancy test required before abdominal pelvic CT imaging to rule out ectopic pregnancy.
+          </div>
+          <div class="ai-agent-item">
+            <div class="ai-agent-name">Agent F: Report & Verification</div>
+            NPO (Nil per os) status advised for possible emergency appendectomy. IV analgesia & surgical consult.
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- EXAMPLE 7 -->
+  <div class="example-container">
+    <div class="example-header">
+      <div class="example-title">Example 7: Acute Pyelonephritis (Complicated UTI)</div>
+      <span class="esi-tag esi-3">ESI Level 3 (Urgent / 2+ Resources)</span>
+    </div>
+    <div class="example-body">
+      <div class="section-label">📋 Form Inputs for Patient Intake Workspace</div>
+      <table>
+        <tr>
+          <th style="width: 25%;">Demographics (Step 1)</th>
+          <td><strong>Age:</strong> 38 &nbsp;|&nbsp; <strong>Gender:</strong> Female &nbsp;|&nbsp; <strong>Language:</strong> English &nbsp;|&nbsp; <strong>Encounter:</strong> Emergency Department</td>
+        </tr>
+        <tr>
+          <th>Chief Complaint (Step 2)</th>
+          <td>Right flank pain, high fever, chills, and painful urination</td>
+        </tr>
+        <tr>
+          <th>Symptoms (Step 2)</th>
+          <td>Dysuria and frequency for 4 days, developed severe right back/flank throbbing pain, shaking chills, and nausea today. Marked right costovertebral angle tenderness on touch.</td>
+        </tr>
+        <tr>
+          <th>Onset & Severity</th>
+          <td><strong>Onset:</strong> Flank pain 12 hours ago (UTI 4 days) &nbsp;|&nbsp; <strong>Severity:</strong> 8/10 &nbsp;|&nbsp; <strong>Progression:</strong> Worsening fever and pain</td>
+        </tr>
+        <tr>
+          <th>Medical History (Step 3)</th>
+          <td>History of nephrolithiasis (kidney stones)</td>
+        </tr>
+        <tr>
+          <th>Medications & Allergies</th>
+          <td><strong>Meds:</strong> Ibuprofen 400mg PRN &nbsp;|&nbsp; <strong>Allergies:</strong> Amoxicillin (Causes skin rash)</td>
+        </tr>
+      </table>
+
+      <div class="section-label">❤️ Vital Signs (Step 4)</div>
+      <div class="vitals-grid">
+        <div class="vital-item"><strong>Temperature</strong><span>38.8 °C</span></div>
+        <div class="vital-item"><strong>Heart Rate</strong><span>104 bpm</span></div>
+        <div class="vital-item"><strong>Blood Pressure</strong><span>112/70 mmHg</span></div>
+        <div class="vital-item"><strong>Respiration</strong><span>20 /min</span></div>
+        <div class="vital-item"><strong>SpO2</strong><span>98.0 %</span></div>
+      </div>
+
+      <div class="ai-output-box">
+        <h4>🤖 Expected Multi-Agent AI Assessment & Report Output <span>Verified by Critic</span></h4>
+        <div class="ai-output-grid">
+          <div class="ai-agent-item">
+            <div class="ai-agent-name">Agent B: Acuity & ESI Reasoner</div>
+            <strong>ESI Level 3</strong>. Systemic pyelonephritis requiring IV antibiotics, complete metabolic panel, urinalysis, and renal ultrasound.
+          </div>
+          <div class="ai-agent-item">
+            <div class="ai-agent-name">Agent C: Evidence Retrieval (RAG)</div>
+            Cited: <em>IDSA Guidelines for Treatment of Acute Pyelonephritis in Adults</em>.
+          </div>
+          <div class="ai-agent-item">
+            <div class="ai-agent-name">Agent D: Safety & Contraindications</div>
+            <strong>ALLERGY WARNING:</strong> Avoid Penicillins / Amoxicillin. Monitor for signs of ascending sepsis or obstructive uropathy with stones.
+          </div>
+          <div class="ai-agent-item">
+            <div class="ai-agent-name">Agent F: Report & Verification</div>
+            Draft finalized. Recommends IV Ceftriaxone or Fluoroquinolone (after checking sensitivity) and urine culture.
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- EXAMPLE 8 -->
+  <div class="example-container">
+    <div class="example-header">
+      <div class="example-title">Example 8: Suspected Distal Radius / Colles' Wrist Fracture</div>
+      <span class="esi-tag esi-4">ESI Level 4 (Less Urgent / 1 Resource)</span>
+    </div>
+    <div class="example-body">
+      <div class="section-label">📋 Form Inputs for Patient Intake Workspace</div>
+      <table>
+        <tr>
+          <th style="width: 25%;">Demographics (Step 1)</th>
+          <td><strong>Age:</strong> 42 &nbsp;|&nbsp; <strong>Gender:</strong> Male &nbsp;|&nbsp; <strong>Language:</strong> English &nbsp;|&nbsp; <strong>Encounter:</strong> ED Walk-in Clinic</td>
+        </tr>
+        <tr>
+          <th>Chief Complaint (Step 2)</th>
+          <td>Left wrist pain and dorsal swelling after slipping on ice</td>
+        </tr>
+        <tr>
+          <th>Symptoms (Step 2)</th>
+          <td>Fell on outstretched left hand (FOOSH injury) 1 hour ago. Dorsal wrist swelling, tender over distal radius, no open skin wounds. Fingers are pink, warm, and have brisk capillary refill < 2s. Sensation intact in median, radial, and ulnar distribution.</td>
+        </tr>
+        <tr>
+          <th>Onset & Severity</th>
+          <td><strong>Onset:</strong> 1 hour ago &nbsp;|&nbsp; <strong>Severity:</strong> 6/10 &nbsp;|&nbsp; <strong>Progression:</strong> Stable localized pain</td>
+        </tr>
+        <tr>
+          <th>Medical History (Step 3)</th>
+          <td>None, unremarkable</td>
+        </tr>
+        <tr>
+          <th>Medications & Allergies</th>
+          <td><strong>Meds:</strong> None &nbsp;|&nbsp; <strong>Allergies:</strong> NKDA</td>
+        </tr>
+      </table>
+
+      <div class="section-label">❤️ Vital Signs (Step 4)</div>
+      <div class="vitals-grid">
+        <div class="vital-item"><strong>Temperature</strong><span>36.6 °C</span></div>
+        <div class="vital-item"><strong>Heart Rate</strong><span>74 bpm</span></div>
+        <div class="vital-item"><strong>Blood Pressure</strong><span>122/78 mmHg</span></div>
+        <div class="vital-item"><strong>Respiration</strong><span>14 /min</span></div>
+        <div class="vital-item"><strong>SpO2</strong><span>99.0 %</span></div>
+      </div>
+
+      <div class="ai-output-box">
+        <h4>🤖 Expected Multi-Agent AI Assessment & Report Output <span>Verified by Critic</span></h4>
+        <div class="ai-output-grid">
+          <div class="ai-agent-item">
+            <div class="ai-agent-name">Agent B: Acuity & ESI Reasoner</div>
+            <strong>ESI Level 4</strong>. Completely stable vital signs. Requires exactly 1 resource: Plain X-ray of Left Wrist (PA and lateral views).
+          </div>
+          <div class="ai-agent-item">
+            <div class="ai-agent-name">Agent C: Evidence Retrieval (RAG)</div>
+            Cited: <em>ESI Decision Algorithm: Single Diagnostic Radiology resource equates to ESI Level 4</em>.
+          </div>
+          <div class="ai-agent-item">
+            <div class="ai-agent-name">Agent D: Safety & Contraindications</div>
+            <strong>SAFETY CHECK:</strong> Closed injury verified, capillary refill brisk (<2s), compartment syndrome signs absent.
+          </div>
+          <div class="ai-agent-item">
+            <div class="ai-agent-name">Agent F: Report & Verification</div>
+            Plan: Splint immobilization (Sugar-tong or volar), ice elevation, oral analgesia, orthopedic clinic follow-up.
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- EXAMPLE 9 -->
+  <div class="example-container">
+    <div class="example-header">
+      <div class="example-title">Example 9: Forearm Laceration Requiring Sutures</div>
+      <span class="esi-tag esi-4">ESI Level 4 (Less Urgent / 1 Resource)</span>
+    </div>
+    <div class="example-body">
+      <div class="section-label">📋 Form Inputs for Patient Intake Workspace</div>
+      <table>
+        <tr>
+          <th style="width: 25%;">Demographics (Step 1)</th>
+          <td><strong>Age:</strong> 28 &nbsp;|&nbsp; <strong>Gender:</strong> Male &nbsp;|&nbsp; <strong>Language:</strong> English &nbsp;|&nbsp; <strong>Encounter:</strong> ED Walk-in Clinic</td>
+        </tr>
+        <tr>
+          <th>Chief Complaint (Step 2)</th>
+          <td>4 cm laceration on volar forearm from broken glass</td>
+        </tr>
+        <tr>
+          <th>Symptoms (Step 2)</th>
+          <td>Cut forearm while washing a drinking glass that broke. Bleeding is controlled with direct gauze pressure. Wound is approximately 4 cm long, subcutaneous fat visible, no tendon or arterial pulsatile bleeding. Hand sensation and motor function intact.</td>
+        </tr>
+        <tr>
+          <th>Onset & Severity</th>
+          <td><strong>Onset:</strong> 45 minutes ago &nbsp;|&nbsp; <strong>Severity:</strong> 4/10 &nbsp;|&nbsp; <strong>Progression:</strong> Bleeding controlled</td>
+        </tr>
+        <tr>
+          <th>Medical History (Step 3)</th>
+          <td>None</td>
+        </tr>
+        <tr>
+          <th>Medications & Allergies</th>
+          <td><strong>Meds:</strong> None &nbsp;|&nbsp; <strong>Allergies:</strong> NKDA</td>
+        </tr>
+      </table>
+
+      <div class="section-label">❤️ Vital Signs (Step 4)</div>
+      <div class="vitals-grid">
+        <div class="vital-item"><strong>Temperature</strong><span>36.7 °C</span></div>
+        <div class="vital-item"><strong>Heart Rate</strong><span>78 bpm</span></div>
+        <div class="vital-item"><strong>Blood Pressure</strong><span>120/80 mmHg</span></div>
+        <div class="vital-item"><strong>Respiration</strong><span>16 /min</span></div>
+        <div class="vital-item"><strong>SpO2</strong><span>100.0 %</span></div>
+      </div>
+
+      <div class="ai-output-box">
+        <h4>🤖 Expected Multi-Agent AI Assessment & Report Output <span>Verified by Critic</span></h4>
+        <div class="ai-output-grid">
+          <div class="ai-agent-item">
+            <div class="ai-agent-name">Agent B: Acuity & ESI Reasoner</div>
+            <strong>ESI Level 4</strong>. Requires 1 procedure resource: Local wound irrigation and primary layered suture repair.
+          </div>
+          <div class="ai-agent-item">
+            <div class="ai-agent-name">Agent C: Evidence Retrieval (RAG)</div>
+            Cited: <em>Emergency Department Wound Management Guidelines: Complex/Simple laceration closure as single resource</em>.
+          </div>
+          <div class="ai-agent-item">
+            <div class="ai-agent-name">Agent D: Safety & Contraindications</div>
+            <strong>TETANUS PROTOCOL:</strong> Confirm tetanus toxoid booster status within past 5-10 years; check for retained radiopaque glass foreign bodies.
+          </div>
+          <div class="ai-agent-item">
+            <div class="ai-agent-name">Agent F: Report & Verification</div>
+            Suture tray, Lidocaine 1% with epinephrine, 4-0 non-absorbable sutures recommended.
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- EXAMPLE 10 -->
+  <div class="example-container">
+    <div class="example-header">
+      <div class="example-title">Example 10: Uncomplicated Upper Respiratory Tract Infection</div>
+      <span class="esi-tag esi-5">ESI Level 5 (Non-Urgent / 0 Resources)</span>
+    </div>
+    <div class="example-body">
+      <div class="section-label">📋 Form Inputs for Patient Intake Workspace</div>
+      <table>
+        <tr>
+          <th style="width: 25%;">Demographics (Step 1)</th>
+          <td><strong>Age:</strong> 22 &nbsp;|&nbsp; <strong>Gender:</strong> Female &nbsp;|&nbsp; <strong>Language:</strong> English &nbsp;|&nbsp; <strong>Encounter:</strong> Ambulatory Walk-in</td>
+        </tr>
+        <tr>
+          <th>Chief Complaint (Step 2)</th>
+          <td>Nasal congestion, mild dry cough, and scratchy sore throat for 2 days</td>
+        </tr>
+        <tr>
+          <th>Symptoms (Step 2)</th>
+          <td>Clear rhinorrhea, sneezing, mild scratchy throat, and low-energy feeling. Tolerating fluids well, no fever, no shortness of breath, no difficulty swallowing, no earache.</td>
+        </tr>
+        <tr>
+          <th>Onset & Severity</th>
+          <td><strong>Onset:</strong> 2 days &nbsp;|&nbsp; <strong>Severity:</strong> 2/10 &nbsp;|&nbsp; <strong>Progression:</strong> Stable mild symptoms</td>
+        </tr>
+        <tr>
+          <th>Medical History (Step 3)</th>
+          <td>None</td>
+        </tr>
+        <tr>
+          <th>Medications & Allergies</th>
+          <td><strong>Meds:</strong> Acetaminophen 500mg PRN &nbsp;|&nbsp; <strong>Allergies:</strong> NKDA</td>
+        </tr>
+      </table>
+
+      <div class="section-label">❤️ Vital Signs (Step 4)</div>
+      <div class="vitals-grid">
+        <div class="vital-item"><strong>Temperature</strong><span>36.8 °C</span></div>
+        <div class="vital-item"><strong>Heart Rate</strong><span>68 bpm</span></div>
+        <div class="vital-item"><strong>Blood Pressure</strong><span>114/72 mmHg</span></div>
+        <div class="vital-item"><strong>Respiration</strong><span>14 /min</span></div>
+        <div class="vital-item"><strong>SpO2</strong><span>99.0 %</span></div>
+      </div>
+
+      <div class="ai-output-box">
+        <h4>🤖 Expected Multi-Agent AI Assessment & Report Output <span>Verified by Critic</span></h4>
+        <div class="ai-output-grid">
+          <div class="ai-agent-item">
+            <div class="ai-agent-name">Agent B: Acuity & ESI Reasoner</div>
+            <strong>ESI Level 5</strong>. Zero emergency department resources required. Physical exam and symptomatic advice only.
+          </div>
+          <div class="ai-agent-item">
+            <div class="ai-agent-name">Agent C: Evidence Retrieval (RAG)</div>
+            Cited: <em>Emergency Severity Index Implementation Handbook: ESI Level 5 Criteria (Zero Resource Definition)</em>.
+          </div>
+          <div class="ai-agent-item">
+            <div class="ai-agent-name">Agent D: Safety & Contraindications</div>
+            <strong>RED FLAG SCREEN:</strong> Stridor absent, no respiratory distress, no signs of epiglottitis or peritonsillar abscess.
+          </div>
+          <div class="ai-agent-item">
+            <div class="ai-agent-name">Agent F: Report & Verification</div>
+            Symptomatic care, hydration, oral analgesics, and red flag return precautions documented.
+          </div>
+        </div>
+      </div>
+      <div style="text-align: center; margin-top: 14px; font-size: 8pt; color: #64748b; border-top: 1px solid #cbd5e1; padding-top: 8px;">
+        Clinix MediAgent Clinical AI Platform &copy; 2026 &bull; Multi-Agent Healthcare Decision Support
+      </div>
+    </div>
+  </div>
+</body>
+</html>
