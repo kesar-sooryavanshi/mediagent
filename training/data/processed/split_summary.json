@@ -1,0 +1,33 @@
+{
+  "grouping_strategy": "Patient-level Stratified Group K-Fold on subject_id",
+  "random_state": 42,
+  "partitions": {
+    "train": {
+      "encounters": 138,
+      "unique_patients": 37,
+      "target_0_count": 60,
+      "target_1_count": 78,
+      "high_acuity_rate": 0.5652173913043478
+    },
+    "val": {
+      "encounters": 29,
+      "unique_patients": 9,
+      "target_0_count": 14,
+      "target_1_count": 15,
+      "high_acuity_rate": 0.5172413793103449
+    },
+    "test": {
+      "encounters": 40,
+      "unique_patients": 10,
+      "target_0_count": 18,
+      "target_1_count": 22,
+      "high_acuity_rate": 0.55
+    }
+  },
+  "patient_overlap_check": {
+    "train_val_overlap": 0,
+    "train_test_overlap": 0,
+    "val_test_overlap": 0,
+    "status": "PASSED (Zero patient overlap)"
+  }
+}

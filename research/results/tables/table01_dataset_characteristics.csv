@@ -1,0 +1,12 @@
+Characteristic,Cohort Value,Clinical / Research Significance
+Data Source,PhysioNet MIMIC-IV-ED Demo v2.2,De-identified emergency department clinical database
+Total Extracted Encounters,222,Raw encounters extracted from edstays.csv
+Excluded Records (NaN ESI),15 (6.76%),Encounters lacking verified ESI triage ground-truth label
+Supervised Analytical Cohort,207 (93.24%),Complete cases with verified triage category (N=207)
+Unique Patient Count,56 unique subjects,"High repeat-visit prevalence (mean 3.70 encounters/patient, range 1-14)"
+Feature Dimensionality,11 Primary Clinical Features,"Age, gender, 5 vitals, pain, 2 arrival modes"
+Missingness: Age & Gender,0.00% (Complete in Cohort),100% available in MIMIC dataset (demographic intake omissions are test-level only)
+Missingness: Heart Rate,2.42% (5/207 encounters),Routinely measured vital sign with minimal missingness
+Missingness: Blood Pressure (SBP/DBP),3.86% (8/207 encounters),Systolic and diastolic pressures missing in tandem
+Missingness: Temperature,14.49% (30/207 encounters),Frequently omitted in urgent ambulatory intake presentations
+Missingness: Pain Numeric Scale,16.91% (35/207 encounters),Highest clinical missingness; imputed using training median

@@ -1,0 +1,41 @@
+subject_id,stay_id,temperature,heartrate,resprate,o2sat,sbp,dbp,pain,acuity,chiefcomplaint,gender,arrival_transport,race,gender_male,arrival_ambulance,temperature_na,heartrate_na,resprate_na,o2sat_na,sbp_na,dbp_na,pain_numeric,pain_unable_to_assess,pain_na,chiefcomplaint_clean,cc_chest_pain,cc_shortness_of_breath,cc_abdominal_pain,cc_altered_mental,cc_neurological,cc_trauma,cc_fever_infection,cc_cardiac_arrest_or_syncope,cc_hemorrhage,shock_index,pulse_pressure,mean_arterial_pressure,shock_index_elevated,esi_acuity,target,split
+10020740,39169528,98.1,95.0,18.0,99.0,149.0,74.0,0,2.0,Psych eval,M,WALK IN,WHITE,1,0,0,0,0,0,0,0,0.0,0,0,psych eval,0,0,0,1,0,0,0,0,0,0.638,75.0,99.0,0,2.0,1,test
+10003400,33347721,97.3,43.0,16.0,99.0,140.0,100.0,0,2.0,ELEVATED INR,F,OTHER,BLACK/AFRICAN AMERICAN,0,0,0,0,0,0,0,0,0.0,0,0,elevated inr,0,0,0,0,0,0,0,0,0,0.307,40.0,113.33,0,2.0,1,test
+10040025,33922323,98.5,122.0,18.0,98.0,182.0,78.0,2,2.0,Palpitations,F,AMBULANCE,WHITE,0,1,0,0,0,0,0,0,2.0,0,0,palpitations,0,0,0,0,0,0,0,0,0,0.67,104.0,112.67,0,2.0,1,test
+10040025,39760810,97.0,80.0,19.0,98.0,182.0,74.0,1,2.0,EYE EVAL,F,WALK IN,WHITE,0,0,0,0,0,0,0,0,1.0,0,0,eye eval,0,0,0,0,0,0,0,0,0,0.44,108.0,110.0,0,2.0,1,test
+10020740,38233644,98.1,86.0,17.0,98.0,124.0,74.0,13,2.0,"Psychiatric hold, Altered mental status",M,AMBULANCE,WHITE,1,1,0,0,0,0,0,0,10.0,0,0,"psychiatric hold, altered mental status",0,0,0,1,0,0,0,0,0,0.694,50.0,90.67,0,2.0,1,test
+10002428,37376268,97.2,98.0,14.0,98.0,158.0,89.0,0,2.0,BRBPR,F,AMBULANCE,WHITE,0,1,0,0,0,0,0,0,0.0,0,0,brbpr,0,0,0,0,0,0,0,0,1,0.62,69.0,112.0,0,2.0,1,test
+10021938,38890884,99.8,110.0,18.0,93.0,178.0,85.0,13,2.0,Tachycardia,M,AMBULANCE,WHITE,1,1,0,0,0,0,0,0,10.0,0,0,tachycardia,0,0,0,0,0,0,0,0,0,0.618,93.0,116.0,0,2.0,1,test
+10040025,39054681,98.1,71.0,16.0,93.0,168.0,60.0,0,2.0,"Dyspnea, Productive cough",F,WALK IN,WHITE,0,0,0,0,0,0,0,0,0.0,0,0,"dyspnea, productive cough",0,1,0,0,0,0,1,0,0,0.423,108.0,96.0,0,2.0,1,test
+10010867,34646141,99.3,84.0,18.0,97.0,128.0,68.0,7,2.0,"Dyspnea, Transfer",F,AMBULANCE,WHITE - BRAZILIAN,0,1,0,0,0,0,0,0,7.0,0,0,"dyspnea, transfer",0,1,0,0,0,0,0,0,0,0.656,60.0,88.0,0,2.0,1,test
+10021938,32204198,98.4,89.0,18.0,97.0,217.0,116.0,5,2.0,Abd pain,M,AMBULANCE,WHITE,1,1,0,0,0,0,0,0,5.0,0,0,abd pain,0,0,1,0,0,0,0,0,0,0.41,101.0,149.67,0,2.0,1,test
+10019385,30324772,97.9,55.0,14.0,97.0,120.0,59.0,0,2.0,"Chest pain, Jaw pain, L Arm pain",M,WALK IN,WHITE,1,0,0,0,0,0,0,0,0.0,0,0,"chest pain, jaw pain, l arm pain",1,0,0,0,0,0,0,0,0,0.458,61.0,79.33,0,2.0,1,test
+10040025,31945330,99.4,78.0,18.0,96.0,208.0,86.0,,2.0,Allergic reaction,F,WALK IN,WHITE,0,0,0,0,0,0,0,0,5.0,0,1,allergic reaction,0,0,0,0,0,0,0,0,0,0.375,122.0,126.67,0,2.0,1,test
+10018501,31729614,98.3,72.0,20.0,96.0,160.0,67.0,0,2.0,"Transfer, MVC",M,AMBULANCE,WHITE,1,1,0,0,0,0,0,0,0.0,0,0,"transfer, mvc",0,0,0,0,0,1,0,0,0,0.45,93.0,98.0,0,2.0,1,test
+10040025,36041505,97.7,100.0,17.0,100.0,127.0,49.0,10,2.0,"Leg pain, Wound eval",F,AMBULANCE,WHITE,0,1,0,0,0,0,0,0,10.0,0,0,"leg pain, wound eval",0,0,0,0,0,0,0,0,0,0.787,78.0,75.0,0,2.0,1,test
+10002428,32007337,98.5,125.0,22.0,100.0,111.0,63.0,4,2.0,"DIARRHEA,FEVER",F,WALK IN,WHITE,0,0,0,0,0,0,0,0,4.0,0,0,"diarrhea,fever",0,0,0,0,0,0,1,0,0,1.126,48.0,79.0,1,2.0,1,test
+10020740,37298974,98.4,99.0,16.0,100.0,111.0,71.0,0,2.0,Psychiatric hold,M,AMBULANCE,WHITE,1,1,0,0,0,0,0,1,0.0,0,0,psychiatric hold,0,0,0,1,0,0,0,0,0,0.892,57.0,93.0,0,2.0,1,test
+10003400,36976997,97.7,91.0,16.0,100.0,111.0,68.0,13,2.0,Altered mental status,F,AMBULANCE,BLACK/AFRICAN AMERICAN,0,1,0,0,0,0,0,0,10.0,0,0,altered mental status,0,0,0,1,0,0,0,0,0,0.82,43.0,82.33,0,2.0,1,test
+10010867,30667562,99.5,104.0,16.0,100.0,146.0,94.0,0,2.0,T-SPINE FX DISPLACEMENT,F,AMBULANCE,WHITE - BRAZILIAN,0,1,0,0,0,0,0,0,0.0,0,0,t-spine fx displacement,0,0,0,0,0,0,0,0,0,0.712,52.0,111.33,0,2.0,1,test
+10002428,32822973,100.2,95.0,28.0,100.0,99.0,47.0,unable,2.0,LETHARGY/SOB,F,AMBULANCE,WHITE,0,1,0,0,0,0,0,0,5.0,1,0,lethargy/sob,0,1,0,0,0,0,0,0,0,0.96,52.0,64.33,1,2.0,1,test
+10029291,39297781,98.0,124.0,32.0,99.0,105.0,76.0,UA,1.0,"Transfer, PE",F,UNKNOWN,UNKNOWN,0,0,1,0,0,0,0,0,5.0,1,0,"transfer, pe",0,0,0,0,0,0,0,0,0,1.181,29.0,85.67,1,1.0,1,test
+10020640,38797992,99.2,130.0,32.0,94.0,106.0,74.0,,1.0,SOB/ABNL LABS,F,AMBULANCE,WHITE,0,1,0,0,0,0,0,0,5.0,0,1,sob/abnl labs,0,1,0,0,0,0,0,0,0,1.226,32.0,84.67,1,1.0,1,test
+10003400,33678912,98.3,157.0,18.0,100.0,115.0,81.0,,1.0,"Tachycardia, Hypoxia",F,AMBULANCE,BLACK/AFRICAN AMERICAN,0,1,0,0,0,0,0,0,5.0,0,1,"tachycardia, hypoxia",0,1,0,0,0,0,0,0,0,1.365,34.0,92.33,1,1.0,1,test
+10020740,39930808,98.4,82.0,18.0,99.0,125.0,75.0,0,3.0,Insomnia,M,WALK IN,WHITE,1,0,0,0,0,0,0,0,0.0,0,0,insomnia,0,0,0,0,0,0,0,0,0,0.656,50.0,91.67,0,3.0,0,test
+10040025,36132883,97.1,83.0,18.0,98.0,137.0,84.0,5,3.0,"L Foot swelling, L Foot pain",F,WALK IN,WHITE,0,0,0,0,0,0,0,0,5.0,0,0,"l foot swelling, l foot pain",0,0,0,0,0,1,0,0,0,0.606,53.0,101.67,0,3.0,0,test
+10040025,32840887,98.0,105.0,18.0,98.0,168.0,99.0,0,3.0,B Leg swelling,F,AMBULANCE,WHITE,0,1,0,0,0,0,0,0,0.0,0,0,b leg swelling,0,0,0,0,0,1,0,0,0,0.625,69.0,122.0,0,3.0,0,test
+10003400,34922474,98.8,124.0,16.0,98.0,136.0,82.0,8,3.0,Rectal pain,F,AMBULANCE,BLACK/AFRICAN AMERICAN,0,1,0,0,0,0,0,0,8.0,0,0,rectal pain,0,0,0,0,0,0,0,0,0,0.912,54.0,100.0,1,3.0,0,test
+10040025,31226423,97.6,93.0,18.0,98.0,135.0,72.0,0,3.0,N/V,F,AMBULANCE,WHITE,0,1,0,0,0,0,0,0,0.0,0,0,n/v,0,0,1,0,0,0,0,0,0,0.689,63.0,93.0,0,3.0,0,test
+10040025,32095131,96.6,78.0,16.0,98.0,126.0,87.0,8,3.0,L Foot pain,F,WALK IN,WHITE,0,0,0,0,0,0,0,0,8.0,0,0,l foot pain,0,0,0,0,0,0,0,0,0,0.619,39.0,100.0,0,3.0,0,test
+10040025,30836087,98.3,77.0,16.0,97.0,197.0,59.0,0,3.0,"LEFT EYE SWELLING, REDNESS",F,WALK IN,WHITE,0,0,0,0,0,0,0,0,0.0,0,0,"left eye swelling, redness",0,0,0,0,0,1,0,0,0,0.391,138.0,105.0,0,3.0,0,test
+10002428,38216551,98.0,100.0,16.0,97.0,172.0,100.0,4,3.0,"s/p Fall, L Shoulder pain",F,AMBULANCE,WHITE,0,1,0,0,0,0,0,0,4.0,0,0,"s/p fall, l shoulder pain",0,0,0,0,0,1,0,0,0,0.581,72.0,124.0,0,3.0,0,test
+10040025,37401157,98.1,87.0,15.0,92.0,160.0,62.0,0,3.0,"Dyspnea, Foot swelling",F,AMBULANCE,WHITE,0,1,0,0,0,0,0,0,0.0,0,0,"dyspnea, foot swelling",0,1,0,0,0,1,0,0,0,0.544,98.0,94.67,0,3.0,0,test
+10002428,34982171,98.4,100.0,16.0,96.0,126.0,74.0,5,3.0,LEFT HIP FX,F,AMBULANCE,WHITE,0,1,0,0,0,0,0,0,5.0,0,0,left hip fx,0,0,0,0,0,0,0,0,0,0.794,52.0,91.33,0,3.0,0,test
+10040025,32579239,97.1,77.0,18.0,96.0,107.0,58.0,0,3.0,Urinary retention,F,AMBULANCE,WHITE,0,1,0,0,0,0,0,0,0.0,0,0,urinary retention,0,0,0,0,0,0,0,0,0,0.72,49.0,74.33,0,3.0,0,test
+10040025,32034003,98.0,66.0,16.0,96.0,154.0,47.0,5,3.0,HYPERTENSION,F,AMBULANCE,WHITE,0,1,0,0,0,0,0,0,5.0,0,0,hypertension,0,0,0,0,0,0,0,0,0,0.429,107.0,82.67,0,3.0,0,test
+10040025,35353291,97.0,89.0,20.0,100.0,147.0,55.0,10,3.0,"L Foot pain, Wound eval",F,WALK IN,WHITE,0,0,0,1,0,0,0,0,10.0,0,0,"l foot pain, wound eval",0,0,0,0,0,0,0,0,0,0.679,92.0,85.67,0,3.0,0,test
+10020740,36200931,97.9,95.0,20.0,100.0,117.0,73.0,8,3.0,Abd pain,M,AMBULANCE,WHITE,1,1,0,0,0,0,0,0,8.0,0,0,abd pain,0,0,1,0,0,0,0,0,0,0.812,44.0,87.67,0,3.0,0,test
+10003400,34948767,99.9,86.0,18.0,100.0,142.0,92.0,5,3.0,"Hematuria, Dysuria",F,WALK IN,BLACK/AFRICAN AMERICAN,0,0,0,0,0,0,0,0,5.0,0,0,"hematuria, dysuria",0,0,0,0,0,0,0,0,0,0.606,50.0,108.67,0,3.0,0,test
+10040025,31320010,98.3,80.0,20.0,100.0,198.0,74.0,0,3.0,Dyspnea,F,AMBULANCE,WHITE,0,1,0,0,0,0,0,0,0.0,0,0,dyspnea,0,1,0,0,0,0,0,0,0,0.404,124.0,115.33,0,3.0,0,test
+10002428,33227245,99.4,109.0,16.0,100.0,138.0,118.0,0,3.0,LARYNGITIS/SOB WITH TALKING,F,WALK IN,WHITE,0,0,0,0,0,0,0,0,0.0,0,0,laryngitis/sob with talking,0,1,0,0,0,0,0,0,0,0.79,20.0,124.67,0,3.0,0,test
+10040025,37196722,97.3,88.0,16.0,100.0,114.0,55.0,0,3.0,BRBPR,F,AMBULANCE,WHITE,0,1,0,0,0,0,0,0,0.0,0,0,brbpr,0,0,0,0,0,0,0,0,1,0.772,59.0,74.67,0,3.0,0,test

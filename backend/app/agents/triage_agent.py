@@ -101,6 +101,28 @@ class TriageAgent(BaseAgent):
             top_source = retrieved_evidence[0].get("source_identifier", "ESI Handbook")
             rationale += f" Supported by retrieved clinical guideline [{top_source}]."
 
+        # 4. Standalone ML Prediction Service Call (Trained XGBoost on MIMIC-IV-ED Demo)
+        ml_prediction = self._call_ml_prediction_service(case_data, vitals)
+
+        # Incorporate ML insight into clinical rationale without allowing it to independently override
+        if ml_prediction.get("status") == "SUCCESS":
+            prob_high_pct = ml_prediction['high_acuity_probability'] * 100.0
+            prob_std_pct = ml_prediction['standard_acuity_probability'] * 100.0
+            ml_note = (
+                f" [ML XGBoost Model]: Predicted {ml_prediction['class_label']} "
+                f"(High-Acuity Probability: {prob_high_pct:.1f}%, Standard-Acuity: {prob_std_pct:.1f}%). "
+                f"Research prototype; non-prescriptive advisory."
+            )
+            rationale += ml_note
+
+            # Safety check: If ML predicts High Acuity (Class 1) and rule-based was low acuity (ESI 4 or 5),
+            # flag for clinician vigilance, but NEVER downgrade an emergent case (ESI 1 or 2).
+            if ml_prediction.get("predicted_class") == 1 and final_esi > 3:
+                vital_triggers.append(f"ML Model Precautionary Flag: High Acuity predicted ({prob_high_pct:.1f}%)")
+        else:
+            err_detail = ml_prediction.get("error", "Service unavailable")
+            rationale += f" [ML XGBoost Model]: Prediction status {ml_prediction.get('status')} ({err_detail}). Triage decision rules active."
+
         # Uncertainty Calculation
         has_missing_vitals = not vitals or not any(vitals.values())
         uncertainty_score = 0.35 if has_missing_vitals else 0.10
@@ -115,7 +137,95 @@ class TriageAgent(BaseAgent):
             "rationale": rationale,
             "vital_triggers": vital_triggers,
             "uncertainty_score": round(uncertainty_score, 2),
-            "confidence_score": round(1.0 - uncertainty_score, 2)
+            "confidence_score": round(1.0 - uncertainty_score, 2),
+            "ml_model_prediction": ml_prediction
         }
 
         return self._finalize_execution_record(exec_record, output_payload, confidence_score=1.0 - uncertainty_score)
+
+    def _call_ml_prediction_service(self, case_data: Dict[str, Any], vitals: Dict[str, Any]) -> Dict[str, Any]:
+        """
+        Connects to the standalone FastAPI prediction service at settings.ML_SERVICE_URL
+        using the verified 30-feature XGBoost model.
+        Never fabricates predictions if the service fails or times out.
+        """
+        import requests
+        from app.core.config import settings
+
+        endpoint = f"{settings.ML_SERVICE_URL}/predict"
+
+        ml_payload = {
+            "temperature": vitals.get("temperature"),
+            "heartrate": vitals.get("heart_rate") or vitals.get("heartrate"),
+            "resprate": vitals.get("respiratory_rate") or vitals.get("resprate"),
+            "o2sat": vitals.get("spo2") or vitals.get("o2sat"),
+            "sbp": vitals.get("systolic_bp") or vitals.get("sbp"),
+            "dbp": vitals.get("diastolic_bp") or vitals.get("dbp"),
+            "pain": vitals.get("pain") if vitals.get("pain") is not None else case_data.get("severity"),
+            "gender": case_data.get("patient_gender") or case_data.get("gender"),
+            "arrival_transport": case_data.get("arrival_transport") or "UNKNOWN",
+            "chiefcomplaint": case_data.get("chief_complaint") or ""
+        }
+
+        try:
+            resp = requests.post(
+                endpoint,
+                json=ml_payload,
+                timeout=settings.ML_SERVICE_TIMEOUT_SECONDS
+            )
+
+            if resp.status_code == 200:
+                data = resp.json()
+                return {
+                    "status": "SUCCESS",
+                    "predicted_class": data["predicted_class"],
+                    "class_label": data["class_label"],
+                    "high_acuity_probability": data["high_acuity_probability"],
+                    "standard_acuity_probability": data["standard_acuity_probability"],
+                    "model_name": data.get("model_name", "XGBoost"),
+                    "model_version": data.get("model_version", "1.0.0-mimic-demo"),
+                    "features_used_count": data.get("features_used_count", 30),
+                    "derived_shock_index": data.get("derived_shock_index"),
+                    "derived_pulse_pressure": data.get("derived_pulse_pressure"),
+                    "derived_mean_arterial_pressure": data.get("derived_mean_arterial_pressure"),
+                    "binary_definition": "Class 1: High Acuity (ESI 1–2) | Class 0: Standard/Lower Acuity (ESI 3–4)",
+                    "clinical_safety_notice": data.get("clinical_safety_notice", "Advisory ML prediction."),
+                    "research_only_warning": data.get("research_only_warning", "RESEARCH PROTOTYPE ONLY")
+                }
+            else:
+                return {
+                    "status": "ERROR",
+                    "model_name": "XGBoost",
+                    "model_version": "1.0.0-mimic-demo",
+                    "error": f"ML Service returned HTTP {resp.status_code}: {resp.text}",
+                    "clinical_safety_notice": "ML inference returned an error. Rule-based clinical triage guidelines applied.",
+                    "research_only_warning": "RESEARCH PROTOTYPE ONLY"
+                }
+
+        except requests.exceptions.Timeout:
+            return {
+                "status": "TIMEOUT",
+                "model_name": "XGBoost",
+                "model_version": "1.0.0-mimic-demo",
+                "error": f"ML prediction service timed out after {settings.ML_SERVICE_TIMEOUT_SECONDS}s.",
+                "clinical_safety_notice": "Service timeout. Rule-based clinical triage guidelines applied.",
+                "research_only_warning": "RESEARCH PROTOTYPE ONLY: ML service unreachable."
+            }
+        except requests.exceptions.ConnectionError:
+            return {
+                "status": "UNAVAILABLE",
+                "model_name": "XGBoost",
+                "model_version": "1.0.0-mimic-demo",
+                "error": f"ML prediction service unreachable at {settings.ML_SERVICE_URL}.",
+                "clinical_safety_notice": "Service unavailable. Rule-based clinical triage guidelines applied.",
+                "research_only_warning": "RESEARCH PROTOTYPE ONLY: Start ML service on port 8001 via run_ml_service.bat."
+            }
+        except Exception as ex:
+            return {
+                "status": "FAILED",
+                "model_name": "XGBoost",
+                "model_version": "1.0.0-mimic-demo",
+                "error": f"Unexpected error communicating with ML service: {str(ex)}",
+                "clinical_safety_notice": "Unexpected communication failure. Rule-based clinical triage guidelines applied.",
+                "research_only_warning": "RESEARCH PROTOTYPE ONLY"
+            }

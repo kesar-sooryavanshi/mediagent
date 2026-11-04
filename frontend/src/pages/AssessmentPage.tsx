@@ -1,7 +1,8 @@
 import React, { useEffect, useState } from 'react';
 import {
   Cpu, Activity, ShieldAlert,
-  ArrowRight, BookOpen, FileText, Sparkles, RefreshCw, Layers
+  ArrowRight, BookOpen, FileText, Sparkles, RefreshCw, Layers,
+  AlertTriangle, CheckCircle2, AlertCircle
 } from 'lucide-react';
 import { api } from '../services/api';
 import type { CaseData } from '../types';
@@ -286,16 +287,139 @@ export const AssessmentPage: React.FC<AssessmentPageProps> = ({ selectedCaseId, 
                       </div>
                     )}
 
-                    {/* Agent B Output */}
+                    {/* Agent B Output: ESI Reasoning & Standalone XGBoost ML Prediction */}
                     {payload.recommended_esi !== undefined && (
-                      <div className="p-3 bg-slate-50 rounded-lg border border-slate-100 space-y-1.5">
-                        <div className="flex items-center gap-2.5">
-                          <span className="font-bold text-xs text-slate-900">Recommended Acuity: ESI Level {payload.recommended_esi}</span>
-                          <span className="text-[10px] bg-slate-200 text-slate-700 px-1.5 py-0.2 rounded font-mono">
-                            Confidence: {Math.round((payload.confidence_score || 0.9) * 100)}%
-                          </span>
+                      <div className="space-y-3">
+                        {/* Guideline-Based Rule Assessment */}
+                        <div className="p-3 bg-slate-50 rounded-lg border border-slate-100 space-y-1.5">
+                          <div className="flex items-center justify-between flex-wrap gap-2">
+                            <div className="flex items-center gap-2.5">
+                              <span className="font-bold text-xs text-slate-900">Clinical Guideline Assessment: ESI Level {payload.recommended_esi}</span>
+                              <span className="text-[10px] bg-slate-200 text-slate-700 px-1.5 py-0.2 rounded font-mono">
+                                Guideline Confidence: {Math.round((payload.confidence_score || 0.9) * 100)}%
+                              </span>
+                            </div>
+                            <span className="text-[10px] px-2 py-0.5 rounded bg-blue-50 text-blue-700 border border-blue-200 font-semibold font-mono">
+                              Priority: {payload.priority}
+                            </span>
+                          </div>
+                          <p className="text-[11px] text-slate-600 leading-relaxed">{payload.rationale}</p>
                         </div>
-                        <p className="text-[11px] text-slate-500">{payload.rationale}</p>
+
+                        {/* Standalone Calibrated XGBoost ML Triage Model Assessment */}
+                        {payload.ml_model_prediction && (
+                          <div className={`p-4 rounded-xl border text-xs space-y-3 ${
+                            payload.ml_model_prediction.status === 'SUCCESS'
+                              ? payload.ml_model_prediction.predicted_class === 1
+                                ? 'bg-red-50/70 border-red-200 text-red-950'
+                                : 'bg-sky-50/70 border-sky-200 text-sky-950'
+                              : 'bg-amber-50/80 border-amber-200 text-amber-950'
+                          }`}>
+                            <div className="flex items-center justify-between flex-wrap gap-2 border-b border-black/5 pb-2.5">
+                              <div className="flex items-center gap-2">
+                                <Cpu className="w-4 h-4 text-slate-700" />
+                                <span className="font-bold text-xs text-slate-900 tracking-tight">
+                                  Trained XGBoost ML Triage Model ({payload.ml_model_prediction.model_name || 'XGBoost'})
+                                </span>
+                                <span className="font-mono text-[10px] px-1.5 py-0.5 rounded bg-white/80 border border-slate-200 text-slate-600">
+                                  v{payload.ml_model_prediction.model_version || '1.0.0-mimic-demo'}
+                                </span>
+                              </div>
+
+                              <span className={`px-2 py-0.5 rounded font-mono text-[10px] font-bold border flex items-center gap-1 ${
+                                payload.ml_model_prediction.status === 'SUCCESS'
+                                  ? 'bg-emerald-100 text-emerald-800 border-emerald-300'
+                                  : 'bg-amber-100 text-amber-800 border-amber-300'
+                              }`}>
+                                {payload.ml_model_prediction.status === 'SUCCESS' ? (
+                                  <><CheckCircle2 className="w-3 h-3 text-emerald-700" /> ML PREDICTION: SUCCESS</>
+                                ) : (
+                                  <><AlertCircle className="w-3 h-3 text-amber-700" /> ML SERVICE: {payload.ml_model_prediction.status}</>
+                                )}
+                              </span>
+                            </div>
+
+                            {payload.ml_model_prediction.status === 'SUCCESS' ? (
+                              <div className="space-y-3">
+                                {/* Predicted Acuity Banner */}
+                                <div className="p-3 bg-white/90 rounded-lg border border-slate-200 shadow-xs flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                                  <div>
+                                    <p className="text-[11px] text-slate-500 font-medium">Model Predicted Acuity Category</p>
+                                    <p className="text-sm font-extrabold text-slate-900 mt-0.5 flex items-center gap-2">
+                                      <span className={`w-2.5 h-2.5 rounded-full ${payload.ml_model_prediction.predicted_class === 1 ? 'bg-red-500 animate-pulse' : 'bg-sky-500'}`} />
+                                      {payload.ml_model_prediction.class_label}
+                                    </p>
+                                    <p className="text-[10px] text-slate-500 mt-1 italic">
+                                      Binary category prediction: Class 1 (ESI 1–2 High Acuity) vs Class 0 (ESI 3–4 Standard/Lower Acuity). Model does not predict exact 5-level ESI.
+                                    </p>
+                                  </div>
+
+                                  <div className="text-right shrink-0">
+                                    <p className="text-[10px] font-mono text-slate-400">Features Evaluated</p>
+                                    <p className="text-xs font-mono font-bold text-slate-700">30 Verified Triage Features</p>
+                                    {payload.ml_model_prediction.derived_shock_index && (
+                                      <p className="text-[10px] font-mono text-slate-500">Shock Index: {payload.ml_model_prediction.derived_shock_index}</p>
+                                    )}
+                                  </div>
+                                </div>
+
+                                {/* Probabilities Bar */}
+                                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-xs">
+                                  <div className="p-2.5 bg-white/80 rounded-lg border border-slate-200 space-y-1.5">
+                                    <div className="flex justify-between items-center text-[11px]">
+                                      <span className="font-semibold text-slate-700">High-Acuity Probability (ESI 1–2)</span>
+                                      <span className="font-mono font-bold text-red-600">
+                                        {(payload.ml_model_prediction.high_acuity_probability * 100).toFixed(1)}%
+                                      </span>
+                                    </div>
+                                    <div className="w-full bg-slate-200 rounded-full h-2 overflow-hidden">
+                                      <div
+                                        className="bg-red-500 h-2 rounded-full transition-all duration-500"
+                                        style={{ width: `${Math.round(payload.ml_model_prediction.high_acuity_probability * 100)}%` }}
+                                      />
+                                    </div>
+                                  </div>
+
+                                  <div className="p-2.5 bg-white/80 rounded-lg border border-slate-200 space-y-1.5">
+                                    <div className="flex justify-between items-center text-[11px]">
+                                      <span className="font-semibold text-slate-700">Standard-Acuity Probability (ESI 3–4)</span>
+                                      <span className="font-mono font-bold text-sky-600">
+                                        {(payload.ml_model_prediction.standard_acuity_probability * 100).toFixed(1)}%
+                                      </span>
+                                    </div>
+                                    <div className="w-full bg-slate-200 rounded-full h-2 overflow-hidden">
+                                      <div
+                                        className="bg-sky-500 h-2 rounded-full transition-all duration-500"
+                                        style={{ width: `${Math.round(payload.ml_model_prediction.standard_acuity_probability * 100)}%` }}
+                                      />
+                                    </div>
+                                  </div>
+                                </div>
+
+                                {/* Research Warning */}
+                                <div className="p-2.5 bg-amber-500/10 border border-amber-300/60 rounded-lg text-[11px] text-amber-900 flex items-start gap-2">
+                                  <AlertTriangle className="w-3.5 h-3.5 text-amber-700 shrink-0 mt-0.5" />
+                                  <p>
+                                    <strong>RESEARCH PROTOTYPE ONLY:</strong> This ML prediction is non-prescriptive research decision support. Clinical safety gating rules and human clinician sign-off are required. Never use for autonomous triage or care routing.
+                                  </p>
+                                </div>
+                              </div>
+                            ) : (
+                              <div className="p-3 bg-white/90 rounded-lg border border-amber-200 space-y-1.5 text-[11px]">
+                                <p className="font-bold text-amber-800 flex items-center gap-1.5">
+                                  <AlertCircle className="w-3.5 h-3.5 text-amber-600" />
+                                  ML Service Communication Status: {payload.ml_model_prediction.status}
+                                </p>
+                                <p className="text-slate-600">
+                                  {payload.ml_model_prediction.error || 'The standalone ML prediction service (port 8001) could not be reached.'}
+                                </p>
+                                <p className="text-slate-500 text-[10px] italic">
+                                  MediAgent safely defaulted to deterministic clinical guideline rules. Start the ML service using <code className="bg-slate-100 px-1 py-0.5 rounded text-slate-800">run_ml_service.bat</code> to enable live XGBoost inference.
+                                </p>
+                              </div>
+                            )}
+                          </div>
+                        )}
                       </div>
                     )}
 

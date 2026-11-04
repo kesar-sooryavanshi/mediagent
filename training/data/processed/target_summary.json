@@ -1,0 +1,19 @@
+{
+  "definition": "Binary Triage Acuity (Research Simplification: ESI 1-2 High Acuity vs ESI 3-4 Standard/Lower Acuity)",
+  "total_encounters": 222,
+  "supervised_encounters": 207,
+  "excluded_unassigned_encounters": 15,
+  "esi_class_distribution": {
+    "1.0": 18,
+    "2.0": 97,
+    "3.0": 90,
+    "4.0": 2,
+    "nan": 15
+  },
+  "supervised_target_distribution": {
+    "0_standard_or_low_acuity": 92,
+    "1_high_acuity": 115,
+    "prevalence_high_acuity": 0.5555555555555556
+  },
+  "clinical_note": "This binary target is a research simplification for preliminary machine learning experiments and must not be used as a standalone clinical decision rule."
+}

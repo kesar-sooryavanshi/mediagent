@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { CheckSquare, ShieldAlert, CheckCircle2 } from 'lucide-react';
 import { api } from '../services/api';
-import type { CaseData, ClinicalReport, ClinicianReviewPayload } from '../types';
+import type { CaseData, ClinicalReport } from '../types';
 
 interface ReviewPageProps {
   selectedCaseId?: string;
@@ -13,12 +13,13 @@ export const ReviewPage: React.FC<ReviewPageProps> = ({ selectedCaseId }) => {
   const [activeCaseId, setActiveCaseId] = useState<string>(selectedCaseId || '');
   const [caseData, setCaseData] = useState<CaseData | null>(null);
   const [report, setReport] = useState<ClinicalReport | null>(null);
+  const [consensus, setConsensus] = useState<any>(null);
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [successMsg, setSuccessMsg] = useState<string | null>(null);
 
-  // Review Form state
-  const [decision, setDecision] = useState<'APPROVE' | 'MODIFY' | 'REJECT' | 'OVERRIDE'>('APPROVE');
+  // Review Form state - 5 Formal Statuses
+  const [decision, setDecision] = useState<'REVIEWED' | 'REQUIRES_HUMAN_REVIEW' | 'OVERRIDE' | 'REJECT' | 'INSUFFICIENT_INFORMATION'>('REVIEWED');
   const [overrideEsi, setOverrideEsi] = useState<number>(2);
   const [overrideReason, setOverrideReason] = useState<string>('');
   const [reviewNotes, setReviewNotes] = useState<string>('');
@@ -58,6 +59,12 @@ export const ReviewPage: React.FC<ReviewPageProps> = ({ selectedCaseId }) => {
       } else {
         setReport(null);
       }
+      try {
+        const cons = await api.getCaseConsensus(cId);
+        setConsensus(cons);
+      } catch (e) {
+        setConsensus(null);
+      }
     } catch (err: any) {
       setError(err.message || 'Failed to load case report for review');
     }
@@ -65,7 +72,6 @@ export const ReviewPage: React.FC<ReviewPageProps> = ({ selectedCaseId }) => {
 
   const handleSubmitReview = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!report) return;
 
     if (decision === 'OVERRIDE' && !overrideReason.trim()) {
       setError('An override reason is required when overriding the AI triage recommendation.');
@@ -76,16 +82,17 @@ export const ReviewPage: React.FC<ReviewPageProps> = ({ selectedCaseId }) => {
       setSubmitting(true);
       setError(null);
 
-      const payload: ClinicianReviewPayload = {
-        decision,
-        override_esi_level: decision === 'OVERRIDE' ? overrideEsi : undefined,
+      await api.submitCaseReview(activeCaseId, {
+        status: decision,
+        reviewer_name: 'Dr. Marcus Vance, MD (Emergency Medicine)',
+        clinician_esi: decision === 'OVERRIDE' ? overrideEsi : undefined,
         override_reason: decision === 'OVERRIDE' ? overrideReason : undefined,
-        review_notes: reviewNotes
-      };
+        clinical_notes: reviewNotes
+      });
 
-      await api.submitReview(report.id, payload);
       setSuccessMsg(`Clinician review decision '${decision}' successfully applied and logged to audit trail!`);
       await loadCaseAndReport(activeCaseId);
+      await loadCases();
     } catch (err: any) {
       setError(err.message || 'Failed to submit review');
     } finally {
@@ -175,6 +182,51 @@ export const ReviewPage: React.FC<ReviewPageProps> = ({ selectedCaseId }) => {
               </div>
             </div>
 
+            {/* Multi-Agent Consensus Status Card */}
+            {consensus && (
+              <div className="gh-card p-5 space-y-3 bg-slate-50 border-slate-200">
+                <div className="flex items-center justify-between border-b border-slate-200 pb-2.5">
+                  <h3 className="font-semibold text-xs text-slate-900 flex items-center gap-1.5">
+                    Multi-Agent Consensus Arbiter
+                  </h3>
+                  <span className={`px-2 py-0.5 rounded font-mono text-[10px] font-bold ${
+                    consensus.consensus_status === 'UNANIMOUS' ? 'bg-emerald-100 text-emerald-800' :
+                    consensus.consensus_status === 'SAFETY_OVERRIDE' ? 'bg-red-100 text-red-800' :
+                    consensus.consensus_status === 'CRITIC_OVERRIDE' ? 'bg-amber-100 text-amber-800' :
+                    consensus.consensus_status === 'DISAGREEMENT' ? 'bg-purple-100 text-purple-800' :
+                    'bg-slate-200 text-slate-700'
+                  }`}>
+                    {consensus.consensus_status}
+                  </span>
+                </div>
+
+                <p className="text-xs text-slate-700 leading-relaxed">
+                  {consensus.explanation}
+                </p>
+
+                {consensus.escalation_reasons && consensus.escalation_reasons.length > 0 && (
+                  <div className="p-2.5 bg-amber-50 rounded border border-amber-200 space-y-1 text-[11px] text-amber-800">
+                    <p className="font-semibold text-amber-700">Consensus Escalation Triggers:</p>
+                    <ul className="list-disc pl-4 space-y-0.5">
+                      {consensus.escalation_reasons.map((r: string, idx: number) => (
+                        <li key={idx}>{r}</li>
+                      ))}
+                    </ul>
+                  </div>
+                )}
+
+                {/* ML Model Probability Indicator if present */}
+                {consensus.ml_prediction_summary && consensus.ml_prediction_summary.status === 'SUCCESS' && (
+                  <div className="p-2.5 bg-white rounded border border-slate-200 text-[11px] flex items-center justify-between">
+                    <span className="font-semibold text-slate-700">ML XGBoost Probability:</span>
+                    <span className="font-mono text-slate-900 font-bold">
+                      High-Acuity: {Math.round(consensus.ml_prediction_summary.high_acuity_probability * 100)}% | Standard: {Math.round(consensus.ml_prediction_summary.standard_acuity_probability * 100)}%
+                    </span>
+                  </div>
+                )}
+              </div>
+            )}
+
             {/* AI Draft Report & Rationale */}
             <div className="gh-card p-5 space-y-3">
               <div className="flex items-center justify-between border-b border-slate-100 pb-2.5">
@@ -217,13 +269,14 @@ export const ReviewPage: React.FC<ReviewPageProps> = ({ selectedCaseId }) => {
 
             <form onSubmit={handleSubmitReview} className="space-y-4">
               <div>
-                <label className="block text-xs font-medium text-slate-500 mb-2">Review Decision</label>
-                <div className="grid grid-cols-2 gap-2 text-xs">
+                <label className="block text-xs font-medium text-slate-500 mb-2">Clinician Review Status Decision</label>
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs">
                   {[
-                    { id: 'APPROVE', label: 'Approve As-Is', style: 'bg-emerald-50 text-emerald-700 border-emerald-300 ring-2 ring-emerald-500' },
-                    { id: 'MODIFY', label: 'Approve w/ Edits', style: 'bg-sky-50 text-sky-700 border-sky-300 ring-2 ring-sky-500' },
-                    { id: 'OVERRIDE', label: 'Override ESI', style: 'bg-amber-50 text-amber-700 border-amber-300 ring-2 ring-amber-500' },
-                    { id: 'REJECT', label: 'Reject Report', style: 'bg-red-50 text-red-700 border-red-300 ring-2 ring-red-500' },
+                    { id: 'REVIEWED', label: 'Reviewed (Sign-off)', style: 'bg-emerald-50 text-emerald-700 border-emerald-300 ring-2 ring-emerald-500' },
+                    { id: 'REQUIRES_HUMAN_REVIEW', label: 'Requires Senior Review', style: 'bg-amber-50 text-amber-700 border-amber-300 ring-2 ring-amber-500' },
+                    { id: 'OVERRIDE', label: 'Override ESI Acuity', style: 'bg-sky-50 text-sky-700 border-sky-300 ring-2 ring-sky-500' },
+                    { id: 'INSUFFICIENT_INFORMATION', label: 'Insufficient Info', style: 'bg-purple-50 text-purple-700 border-purple-300 ring-2 ring-purple-500' },
+                    { id: 'REJECT', label: 'Reject Assessment', style: 'bg-red-50 text-red-700 border-red-300 ring-2 ring-red-500' },
                   ].map((opt) => (
                     <button
                       key={opt.id}

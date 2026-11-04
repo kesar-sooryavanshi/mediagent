@@ -1,7 +1,9 @@
 import type {
   DashboardSummary, CaseData, IntakePayload, ClinicalReport,
   ClinicianReviewPayload, AuditEvent, EvidenceChunk,
-  EvaluationResult, IntegrationStatus, SystemSettingsMap
+  EvaluationResult, IntegrationStatus, SystemSettingsMap,
+  EvidenceSearchResult, KnowledgeBaseStatus, KnowledgeDocumentList,
+  ExportedReport
 } from '../types';
 
 const API_BASE = '/api';
@@ -82,13 +84,61 @@ export const api = {
 
   // Evidence & RAG
   getCaseEvidence: (caseId: string) => fetchJson<{ case_id: string; evidence_results: EvidenceChunk[] }>(`/v1/cases/${caseId}/evidence`),
-  searchEvidence: (query: string, topK: number = 5) => fetchJson<{ query: string; count: number; results: EvidenceChunk[] }>(`/v1/evidence/search?query=${encodeURIComponent(query)}&top_k=${topK}`),
+  searchEvidence: (query: string, topK: number = 6) => fetchJson<EvidenceSearchResult>(`/v1/evidence/search?query=${encodeURIComponent(query)}&top_k=${topK}`),
+
+  // Knowledge Base (Phase 6)
+  getKnowledgeStatus: () => fetchJson<KnowledgeBaseStatus>('/v1/knowledge/status'),
+  listKnowledgeDocuments: () => fetchJson<KnowledgeDocumentList>('/v1/knowledge/documents'),
+  deleteKnowledgeDocument: (docId: string) => fetchJson<{ message: string; chunks_removed: number }>(`/v1/knowledge/documents/${docId}`, { method: 'DELETE' }),
+  uploadKnowledgeDocument: async (params: {
+    file: File;
+    document_title?: string;
+    publisher?: string;
+    publication_date?: string;
+    source_url?: string;
+    document_type?: string;
+    chunk_size?: number;
+    overlap?: number;
+  }) => {
+    const formData = new FormData();
+    formData.append('file', params.file);
+    if (params.document_title) formData.append('document_title', params.document_title);
+    if (params.publisher) formData.append('publisher', params.publisher);
+    if (params.publication_date) formData.append('publication_date', params.publication_date);
+    if (params.source_url) formData.append('source_url', params.source_url);
+    if (params.document_type) formData.append('document_type', params.document_type);
+    if (params.chunk_size) formData.append('chunk_size', params.chunk_size.toString());
+    if (params.overlap) formData.append('overlap', params.overlap.toString());
+    const res = await fetch(`${API_BASE}/v1/knowledge/upload`, { method: 'POST', body: formData });
+    if (!res.ok) {
+      const err = await res.json().catch(() => ({ detail: res.statusText }));
+      throw new Error(err.detail || 'Upload failed');
+    }
+    return res.json();
+  },
 
   // Reports & Reviews
   getCaseReports: (caseId: string) => fetchJson<ClinicalReport[]>(`/v1/cases/${caseId}/reports`),
   getReportById: (reportId: string) => fetchJson<ClinicalReport>(`/v1/reports/${reportId}`),
   verifyReport: (reportId: string) => fetchJson<any>(`/v1/reports/${reportId}/verify`, { method: 'POST' }),
   submitReview: (reportId: string, payload: ClinicianReviewPayload) => fetchJson<any>(`/v1/reports/${reportId}/review`, {
+    method: 'POST',
+    body: JSON.stringify(payload),
+  }),
+  generateCaseReport: (caseId: string) => fetchJson<ClinicalReport>(`/v1/cases/${caseId}/reports/generate`, { method: 'POST' }),
+  exportCaseReportPdf: (caseId: string) => fetchJson<ExportedReport>(`/v1/cases/${caseId}/reports/export/pdf`, { method: 'POST' }),
+  exportCaseReportDocx: (caseId: string) => fetchJson<any>(`/v1/cases/${caseId}/reports/export/docx`, { method: 'POST' }),
+  getCaseReportHistory: (caseId: string) => fetchJson<{ case_id: string; reports: ClinicalReport[]; exports: any[] }>(`/v1/cases/${caseId}/reports/history`),
+
+  // Phase 7: Multi-Agent Consensus & Clinician Sign-off
+  getCaseConsensus: (caseId: string) => fetchJson<any>(`/v1/cases/${caseId}/consensus`),
+  submitCaseReview: (caseId: string, payload: {
+    status: string;
+    reviewer_name?: string;
+    clinician_esi?: number;
+    override_reason?: string;
+    clinical_notes?: string;
+  }) => fetchJson<any>(`/v1/cases/${caseId}/review`, {
     method: 'POST',
     body: JSON.stringify(payload),
   }),

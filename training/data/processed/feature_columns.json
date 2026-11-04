@@ -1,0 +1,102 @@
+{
+  "total_feature_count": 30,
+  "feature_groups": {
+    "vital_signs_numeric": [
+      "temperature",
+      "heartrate",
+      "resprate",
+      "o2sat",
+      "sbp",
+      "dbp",
+      "pain_numeric"
+    ],
+    "derived_physiological_metrics": [
+      "shock_index",
+      "pulse_pressure",
+      "mean_arterial_pressure",
+      "shock_index_elevated"
+    ],
+    "vital_missingness_indicators": [
+      "temperature_na",
+      "heartrate_na",
+      "resprate_na",
+      "o2sat_na",
+      "sbp_na",
+      "dbp_na",
+      "pain_na",
+      "pain_unable_to_assess"
+    ],
+    "presentation_and_demographics": [
+      "gender_male",
+      "arrival_ambulance"
+    ],
+    "chief_complaint_clinical_categories": [
+      "cc_chest_pain",
+      "cc_shortness_of_breath",
+      "cc_abdominal_pain",
+      "cc_altered_mental",
+      "cc_neurological",
+      "cc_trauma",
+      "cc_fever_infection",
+      "cc_cardiac_arrest_or_syncope",
+      "cc_hemorrhage"
+    ]
+  },
+  "all_feature_columns": [
+    "temperature",
+    "heartrate",
+    "resprate",
+    "o2sat",
+    "sbp",
+    "dbp",
+    "pain_numeric",
+    "shock_index",
+    "pulse_pressure",
+    "mean_arterial_pressure",
+    "shock_index_elevated",
+    "temperature_na",
+    "heartrate_na",
+    "resprate_na",
+    "o2sat_na",
+    "sbp_na",
+    "dbp_na",
+    "pain_na",
+    "pain_unable_to_assess",
+    "gender_male",
+    "arrival_ambulance",
+    "cc_chest_pain",
+    "cc_shortness_of_breath",
+    "cc_abdominal_pain",
+    "cc_altered_mental",
+    "cc_neurological",
+    "cc_trauma",
+    "cc_fever_infection",
+    "cc_cardiac_arrest_or_syncope",
+    "cc_hemorrhage"
+  ],
+  "imputation_training_medians": {
+    "temperature": 98.0,
+    "heartrate": 89.0,
+    "resprate": 18.0,
+    "o2sat": 98.0,
+    "sbp": 134.0,
+    "dbp": 71.0,
+    "pain_numeric": 5.0,
+    "shock_index": 0.679,
+    "pulse_pressure": 57.0,
+    "mean_arterial_pressure": 93.0
+  },
+  "quarantined_post_triage_columns": [
+    "disposition",
+    "hadm_id",
+    "outtime",
+    "ed_los",
+    "icd_code",
+    "icd_title",
+    "charttime_subsequent_vitals",
+    "medication_dispense"
+  ],
+  "demographic_fairness_reserved_columns": [
+    "race"
+  ]
+}

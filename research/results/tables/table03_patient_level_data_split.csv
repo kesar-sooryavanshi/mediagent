@@ -1,0 +1,5 @@
+Split Partition,Encounters,Partition %,Patients,Class 1 (High),Class 0 (Std),Class 1 Prevalence,Patient Overlap
+Training Set,138,66.67%,37,78,60,56.52%,0 (Zero leakage)
+Validation Set,29,14.01%,9,15,14,51.72%,0 (Zero leakage)
+Test Set,40,19.32%,10,22,18,55.00%,0 (Zero leakage)
+Total Cohort,207,100.0%,56,115,92,55.56%,Strictly Disjoint by subject_id

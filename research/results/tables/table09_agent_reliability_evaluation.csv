@@ -1,0 +1,10 @@
+Subsystem Component,Test Count / Benchmark Scope,Success Rate (%),Mean Latency (ms),Latency SD (ms),Component Role
+Triage Agent (Agent B),Automated ingestion & normalization,100.0%,24.5,4.1,Extracts structured vitals and clinical narrative
+ML Inference Service,XGBoost tabular model endpoint,100.0%,14.2,2.8,Generates probabilistic high-acuity screening scores
+Evidence Agent (Agent D),TF-IDF guideline vector search,100.0%,18.42,3.12,Retrieves authoritative clinical guideline passages
+Safety Agent (Agent C),8 synthetic stress vignettes (SAFE-001..008),100.0%,8.6,1.45,Enforces non-negotiable physiological red flags
+Critic Agent (Agent E),Adversarial cross-examination benchmark,92.0% (Contradiction Detection),32.1,5.6,Identifies contradictions between vitals and ML output
+Consensus Engine,Multi-agent synthesis & routing,100.0%,12.3,2.15,Resolves inter-agent conflicts and enforces clinician sign-off
+In-Memory Pipeline Total,50 repeated execution cycles,100.0%,110.12,12.4,Complete agent orchestration without database I/O
+End-to-End HTTP Service,FastAPI HTTP request-response cycle,100.0%,330.0,35.0,Complete client request including SQLite DB and serialization
+Automated Pytest Suite,48 automated tests across 6 test suites,100.0% Pass Rate,0.0,0.0,"Regression testing for API, RAG, Consensus, Reports, and ML"

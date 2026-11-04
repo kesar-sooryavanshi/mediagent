@@ -1,0 +1,8 @@
+Baseline ID,Architecture Description,Safety Rules,Critic Audit,RAG Grounding,Verification Status
+Baseline A (EXP-B-A),Deterministic Rules Only (Expert System),Yes,No,No,PENDING (Registered in experiment_registry.json)
+Baseline B (EXP-B-B),Single-LLM Zero-Shot Prompting,No,No,No,PENDING (Sandbox Offline Boundary)
+Baseline C (EXP-B-C),Single-LLM with Medical RAG,No,No,Yes,PENDING (Sandbox Offline Boundary)
+Baseline D (EXP-B-D),Multi-Agent System (No Safety/Critic),No,No,Yes,PENDING (Ablation Benchmark)
+Baseline E (EXP-B-E),Multi-Agent + Critic Verification,No,Yes,Yes,PENDING (Ablation Benchmark)
+Baseline F (EXP-B-F),Full MediAgent Pipeline,Yes,Yes,Yes,PENDING (Ablation Benchmark)
+MediAgent Prototype,End-to-End Orchestrated Decision Support,Yes,Yes,Yes,COMPLETED & OPERATIONAL (Prototype Evaluation)

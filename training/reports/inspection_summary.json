@@ -1,0 +1,823 @@
+{
+  "diagnosis.csv.gz": {
+    "file_name": "diagnosis.csv.gz",
+    "file_path": "dataset\\ed\\diagnosis.csv.gz",
+    "file_size_kb": 8.78,
+    "rows": 545,
+    "columns": 6,
+    "duplicates": 0,
+    "column_details": [
+      {
+        "Column": "subject_id",
+        "Dtype": "int64",
+        "Non-Null Count": 545,
+        "Null Count": 0,
+        "Null %": 0.0,
+        "Unique Values": 63
+      },
+      {
+        "Column": "stay_id",
+        "Dtype": "int64",
+        "Non-Null Count": 545,
+        "Null Count": 0,
+        "Null %": 0.0,
+        "Unique Values": 221
+      },
+      {
+        "Column": "seq_num",
+        "Dtype": "int64",
+        "Non-Null Count": 545,
+        "Null Count": 0,
+        "Null %": 0.0,
+        "Unique Values": 9
+      },
+      {
+        "Column": "icd_code",
+        "Dtype": "str",
+        "Non-Null Count": 545,
+        "Null Count": 0,
+        "Null %": 0.0,
+        "Unique Values": 288
+      },
+      {
+        "Column": "icd_version",
+        "Dtype": "int64",
+        "Non-Null Count": 545,
+        "Null Count": 0,
+        "Null %": 0.0,
+        "Unique Values": 2
+      },
+      {
+        "Column": "icd_title",
+        "Dtype": "str",
+        "Non-Null Count": 545,
+        "Null Count": 0,
+        "Null %": 0.0,
+        "Unique Values": 288
+      }
+    ],
+    "head": [
+      {
+        "subject_id": 10025463,
+        "stay_id": 35470228,
+        "seq_num": 1,
+        "icd_code": "431",
+        "icd_version": 9,
+        "icd_title": "INTRACEREBRAL HEMORRHAGE"
+      },
+      {
+        "subject_id": 10027602,
+        "stay_id": 36678718,
+        "seq_num": 1,
+        "icd_code": "431",
+        "icd_version": 9,
+        "icd_title": "INTRACEREBRAL HEMORRHAGE"
+      },
+      {
+        "subject_id": 10009049,
+        "stay_id": 31628990,
+        "seq_num": 1,
+        "icd_code": "486",
+        "icd_version": 9,
+        "icd_title": "PNEUMONIA,ORGANISM UNSPECIFIED"
+      },
+      {
+        "subject_id": 10014078,
+        "stay_id": 38676365,
+        "seq_num": 1,
+        "icd_code": "3453",
+        "icd_version": 9,
+        "icd_title": "GRAND MAL STATUS"
+      },
+      {
+        "subject_id": 10007928,
+        "stay_id": 39661025,
+        "seq_num": 1,
+        "icd_code": "5780",
+        "icd_version": 9,
+        "icd_title": "HEMATEMESIS"
+      }
+    ]
+  },
+  "edstays.csv.gz": {
+    "file_name": "edstays.csv.gz",
+    "file_path": "dataset\\ed\\edstays.csv.gz",
+    "file_size_kb": 6.11,
+    "rows": 222,
+    "columns": 9,
+    "duplicates": 0,
+    "column_details": [
+      {
+        "Column": "subject_id",
+        "Dtype": "int64",
+        "Non-Null Count": 222,
+        "Null Count": 0,
+        "Null %": 0.0,
+        "Unique Values": 64
+      },
+      {
+        "Column": "hadm_id",
+        "Dtype": "float64",
+        "Non-Null Count": 172,
+        "Null Count": 50,
+        "Null %": 22.52,
+        "Unique Values": 171
+      },
+      {
+        "Column": "stay_id",
+        "Dtype": "int64",
+        "Non-Null Count": 222,
+        "Null Count": 0,
+        "Null %": 0.0,
+        "Unique Values": 222
+      },
+      {
+        "Column": "intime",
+        "Dtype": "str",
+        "Non-Null Count": 222,
+        "Null Count": 0,
+        "Null %": 0.0,
+        "Unique Values": 222
+      },
+      {
+        "Column": "outtime",
+        "Dtype": "str",
+        "Non-Null Count": 222,
+        "Null Count": 0,
+        "Null %": 0.0,
+        "Unique Values": 222
+      },
+      {
+        "Column": "gender",
+        "Dtype": "str",
+        "Non-Null Count": 222,
+        "Null Count": 0,
+        "Null %": 0.0,
+        "Unique Values": 2
+      },
+      {
+        "Column": "race",
+        "Dtype": "str",
+        "Non-Null Count": 222,
+        "Null Count": 0,
+        "Null %": 0.0,
+        "Unique Values": 12
+      },
+      {
+        "Column": "arrival_transport",
+        "Dtype": "str",
+        "Non-Null Count": 222,
+        "Null Count": 0,
+        "Null %": 0.0,
+        "Unique Values": 4
+      },
+      {
+        "Column": "disposition",
+        "Dtype": "str",
+        "Non-Null Count": 222,
+        "Null Count": 0,
+        "Null %": 0.0,
+        "Unique Values": 7
+      }
+    ],
+    "head": [
+      {
+        "subject_id": 10014729,
+        "hadm_id": 23300884.0,
+        "stay_id": 37887480,
+        "intime": "2125-03-19 12:36:00",
+        "outtime": "2125-03-19 16:59:47",
+        "gender": "F",
+        "race": "WHITE - OTHER EUROPEAN",
+        "arrival_transport": "WALK IN",
+        "disposition": "ADMITTED"
+      },
+      {
+        "subject_id": 10018328,
+        "hadm_id": 26706939.0,
+        "stay_id": 34176810,
+        "intime": "2154-02-05 17:09:00",
+        "outtime": "2154-02-05 22:54:00",
+        "gender": "F",
+        "race": "WHITE",
+        "arrival_transport": "AMBULANCE",
+        "disposition": "ADMITTED"
+      },
+      {
+        "subject_id": 10018328,
+        "hadm_id": NaN,
+        "stay_id": 32103106,
+        "intime": "2154-08-03 15:31:00",
+        "outtime": "2154-08-03 22:29:00",
+        "gender": "F",
+        "race": "WHITE",
+        "arrival_transport": "AMBULANCE",
+        "disposition": "HOME"
+      },
+      {
+        "subject_id": 10020640,
+        "hadm_id": 27984218.0,
+        "stay_id": 38797992,
+        "intime": "2153-02-12 21:59:00",
+        "outtime": "2153-02-13 01:38:00",
+        "gender": "F",
+        "race": "WHITE",
+        "arrival_transport": "AMBULANCE",
+        "disposition": "ADMITTED"
+      },
+      {
+        "subject_id": 10015272,
+        "hadm_id": 27993466.0,
+        "stay_id": 33473053,
+        "intime": "2137-06-12 16:54:00",
+        "outtime": "2137-06-12 18:37:22",
+        "gender": "F",
+        "race": "WHITE",
+        "arrival_transport": "AMBULANCE",
+        "disposition": "ADMITTED"
+      }
+    ]
+  },
+  "medrecon.csv.gz": {
+    "file_name": "medrecon.csv.gz",
+    "file_path": "dataset\\ed\\medrecon.csv.gz",
+    "file_size_kb": 38.73,
+    "rows": 2764,
+    "columns": 9,
+    "duplicates": 0,
+    "column_details": [
+      {
+        "Column": "subject_id",
+        "Dtype": "int64",
+        "Non-Null Count": 2764,
+        "Null Count": 0,
+        "Null %": 0.0,
+        "Unique Values": 49
+      },
+      {
+        "Column": "stay_id",
+        "Dtype": "int64",
+        "Non-Null Count": 2764,
+        "Null Count": 0,
+        "Null %": 0.0,
+        "Unique Values": 181
+      },
+      {
+        "Column": "charttime",
+        "Dtype": "str",
+        "Non-Null Count": 2764,
+        "Null Count": 0,
+        "Null %": 0.0,
+        "Unique Values": 423
+      },
+      {
+        "Column": "name",
+        "Dtype": "str",
+        "Non-Null Count": 2764,
+        "Null Count": 0,
+        "Null %": 0.0,
+        "Unique Values": 490
+      },
+      {
+        "Column": "gsn",
+        "Dtype": "int64",
+        "Non-Null Count": 2764,
+        "Null Count": 0,
+        "Null %": 0.0,
+        "Unique Values": 525
+      },
+      {
+        "Column": "ndc",
+        "Dtype": "int64",
+        "Non-Null Count": 2764,
+        "Null Count": 0,
+        "Null %": 0.0,
+        "Unique Values": 528
+      },
+      {
+        "Column": "etc_rn",
+        "Dtype": "int64",
+        "Non-Null Count": 2764,
+        "Null Count": 0,
+        "Null %": 0.0,
+        "Unique Values": 3
+      },
+      {
+        "Column": "etccode",
+        "Dtype": "float64",
+        "Non-Null Count": 2760,
+        "Null Count": 4,
+        "Null %": 0.14,
+        "Unique Values": 242
+      },
+      {
+        "Column": "etcdescription",
+        "Dtype": "str",
+        "Non-Null Count": 2760,
+        "Null Count": 4,
+        "Null %": 0.14,
+        "Unique Values": 242
+      }
+    ],
+    "head": [
+      {
+        "subject_id": 10023117,
+        "stay_id": 31283645,
+        "charttime": "2171-11-07 20:38:00",
+        "name": "*acuvite",
+        "gsn": 0,
+        "ndc": 0,
+        "etc_rn": 1,
+        "etccode": NaN,
+        "etcdescription": NaN
+      },
+      {
+        "subject_id": 10038999,
+        "stay_id": 34205403,
+        "charttime": "2132-05-17 21:17:00",
+        "name": "*depakote DR",
+        "gsn": 0,
+        "ndc": 0,
+        "etc_rn": 1,
+        "etccode": NaN,
+        "etcdescription": NaN
+      },
+      {
+        "subject_id": 10002428,
+        "stay_id": 38216551,
+        "charttime": "2160-07-15 19:43:00",
+        "name": "*nutrient drink ",
+        "gsn": 0,
+        "ndc": 0,
+        "etc_rn": 1,
+        "etccode": NaN,
+        "etcdescription": NaN
+      },
+      {
+        "subject_id": 10016742,
+        "stay_id": 33335871,
+        "charttime": "2178-07-22 06:08:00",
+        "name": "*iron liquid ",
+        "gsn": 0,
+        "ndc": 0,
+        "etc_rn": 1,
+        "etccode": NaN,
+        "etcdescription": NaN
+      },
+      {
+        "subject_id": 10040025,
+        "stay_id": 32034003,
+        "charttime": "2143-03-10 23:20:00",
+        "name": "amoxicillin",
+        "gsn": 8996,
+        "ndc": 10544054615,
+        "etc_rn": 1,
+        "etccode": 3.0,
+        "etcdescription": "Aminopenicillin Antibiotic"
+      }
+    ]
+  },
+  "pyxis.csv.gz": {
+    "file_name": "pyxis.csv.gz",
+    "file_path": "dataset\\ed\\pyxis.csv.gz",
+    "file_size_kb": 12.14,
+    "rows": 1082,
+    "columns": 7,
+    "duplicates": 0,
+    "column_details": [
+      {
+        "Column": "subject_id",
+        "Dtype": "int64",
+        "Non-Null Count": 1082,
+        "Null Count": 0,
+        "Null %": 0.0,
+        "Unique Values": 56
+      },
+      {
+        "Column": "stay_id",
+        "Dtype": "int64",
+        "Non-Null Count": 1082,
+        "Null Count": 0,
+        "Null %": 0.0,
+        "Unique Values": 176
+      },
+      {
+        "Column": "charttime",
+        "Dtype": "str",
+        "Non-Null Count": 1082,
+        "Null Count": 0,
+        "Null %": 0.0,
+        "Unique Values": 621
+      },
+      {
+        "Column": "med_rn",
+        "Dtype": "int64",
+        "Non-Null Count": 1082,
+        "Null Count": 0,
+        "Null %": 0.0,
+        "Unique Values": 28
+      },
+      {
+        "Column": "name",
+        "Dtype": "str",
+        "Non-Null Count": 1082,
+        "Null Count": 0,
+        "Null %": 0.0,
+        "Unique Values": 241
+      },
+      {
+        "Column": "gsn_rn",
+        "Dtype": "int64",
+        "Non-Null Count": 1082,
+        "Null Count": 0,
+        "Null %": 0.0,
+        "Unique Values": 3
+      },
+      {
+        "Column": "gsn",
+        "Dtype": "float64",
+        "Non-Null Count": 1050,
+        "Null Count": 32,
+        "Null %": 2.96,
+        "Unique Values": 231
+      }
+    ],
+    "head": [
+      {
+        "subject_id": 10012853,
+        "stay_id": 36185653,
+        "charttime": "2175-04-05 06:39:00",
+        "med_rn": 4,
+        "name": "Aspirin",
+        "gsn_rn": 1,
+        "gsn": 4380.0
+      },
+      {
+        "subject_id": 10040025,
+        "stay_id": 37401157,
+        "charttime": "2145-10-19 23:53:00",
+        "med_rn": 2,
+        "name": "Aspirin",
+        "gsn_rn": 1,
+        "gsn": 4380.0
+      },
+      {
+        "subject_id": 10014354,
+        "stay_id": 30279522,
+        "charttime": "2149-09-17 11:51:00",
+        "med_rn": 2,
+        "name": "Aspirin",
+        "gsn_rn": 1,
+        "gsn": 4380.0
+      },
+      {
+        "subject_id": 10040025,
+        "stay_id": 30836087,
+        "charttime": "2145-07-04 10:27:00",
+        "med_rn": 10,
+        "name": "Aspirin",
+        "gsn_rn": 1,
+        "gsn": 4380.0
+      },
+      {
+        "subject_id": 10032725,
+        "stay_id": 30701739,
+        "charttime": "2143-03-22 21:48:00",
+        "med_rn": 2,
+        "name": "Aspirin",
+        "gsn_rn": 1,
+        "gsn": 4376.0
+      }
+    ]
+  },
+  "triage.csv.gz": {
+    "file_name": "triage.csv.gz",
+    "file_path": "dataset\\ed\\triage.csv.gz",
+    "file_size_kb": 5.36,
+    "rows": 222,
+    "columns": 11,
+    "duplicates": 0,
+    "column_details": [
+      {
+        "Column": "subject_id",
+        "Dtype": "int64",
+        "Non-Null Count": 222,
+        "Null Count": 0,
+        "Null %": 0.0,
+        "Unique Values": 64
+      },
+      {
+        "Column": "stay_id",
+        "Dtype": "int64",
+        "Non-Null Count": 222,
+        "Null Count": 0,
+        "Null %": 0.0,
+        "Unique Values": 222
+      },
+      {
+        "Column": "temperature",
+        "Dtype": "float64",
+        "Non-Null Count": 196,
+        "Null Count": 26,
+        "Null %": 11.71,
+        "Unique Values": 42
+      },
+      {
+        "Column": "heartrate",
+        "Dtype": "float64",
+        "Non-Null Count": 198,
+        "Null Count": 24,
+        "Null %": 10.81,
+        "Unique Values": 70
+      },
+      {
+        "Column": "resprate",
+        "Dtype": "float64",
+        "Non-Null Count": 199,
+        "Null Count": 23,
+        "Null %": 10.36,
+        "Unique Values": 13
+      },
+      {
+        "Column": "o2sat",
+        "Dtype": "float64",
+        "Non-Null Count": 198,
+        "Null Count": 24,
+        "Null %": 10.81,
+        "Unique Values": 14
+      },
+      {
+        "Column": "sbp",
+        "Dtype": "float64",
+        "Non-Null Count": 199,
+        "Null Count": 23,
+        "Null %": 10.36,
+        "Unique Values": 85
+      },
+      {
+        "Column": "dbp",
+        "Dtype": "float64",
+        "Non-Null Count": 199,
+        "Null Count": 23,
+        "Null %": 10.36,
+        "Unique Values": 65
+      },
+      {
+        "Column": "pain",
+        "Dtype": "str",
+        "Non-Null Count": 201,
+        "Null Count": 21,
+        "Null %": 9.46,
+        "Unique Values": 18
+      },
+      {
+        "Column": "acuity",
+        "Dtype": "float64",
+        "Non-Null Count": 207,
+        "Null Count": 15,
+        "Null %": 6.76,
+        "Unique Values": 4
+      },
+      {
+        "Column": "chiefcomplaint",
+        "Dtype": "str",
+        "Non-Null Count": 222,
+        "Null Count": 0,
+        "Null %": 0.0,
+        "Unique Values": 182
+      }
+    ],
+    "head": [
+      {
+        "subject_id": 10016742,
+        "stay_id": 33211001,
+        "temperature": NaN,
+        "heartrate": NaN,
+        "resprate": NaN,
+        "o2sat": NaN,
+        "sbp": NaN,
+        "dbp": NaN,
+        "pain": NaN,
+        "acuity": NaN,
+        "chiefcomplaint": "PICC EVAL"
+      },
+      {
+        "subject_id": 10032725,
+        "stay_id": 30701739,
+        "temperature": NaN,
+        "heartrate": NaN,
+        "resprate": NaN,
+        "o2sat": NaN,
+        "sbp": NaN,
+        "dbp": NaN,
+        "pain": NaN,
+        "acuity": NaN,
+        "chiefcomplaint": "FACIAL DROOP"
+      },
+      {
+        "subject_id": 10010867,
+        "stay_id": 30115213,
+        "temperature": NaN,
+        "heartrate": NaN,
+        "resprate": NaN,
+        "o2sat": NaN,
+        "sbp": NaN,
+        "dbp": NaN,
+        "pain": NaN,
+        "acuity": NaN,
+        "chiefcomplaint": "MVC/INTUBATED TRAUMA"
+      },
+      {
+        "subject_id": 10004235,
+        "stay_id": 38926302,
+        "temperature": NaN,
+        "heartrate": NaN,
+        "resprate": NaN,
+        "o2sat": NaN,
+        "sbp": NaN,
+        "dbp": NaN,
+        "pain": NaN,
+        "acuity": NaN,
+        "chiefcomplaint": "S/P ARREST"
+      },
+      {
+        "subject_id": 10027602,
+        "stay_id": 36678718,
+        "temperature": NaN,
+        "heartrate": NaN,
+        "resprate": NaN,
+        "o2sat": NaN,
+        "sbp": NaN,
+        "dbp": NaN,
+        "pain": NaN,
+        "acuity": NaN,
+        "chiefcomplaint": "HEAD BLEED"
+      }
+    ]
+  },
+  "vitalsign.csv.gz": {
+    "file_name": "vitalsign.csv.gz",
+    "file_path": "dataset\\ed\\vitalsign.csv.gz",
+    "file_size_kb": 14.95,
+    "rows": 1038,
+    "columns": 11,
+    "duplicates": 0,
+    "column_details": [
+      {
+        "Column": "subject_id",
+        "Dtype": "int64",
+        "Non-Null Count": 1038,
+        "Null Count": 0,
+        "Null %": 0.0,
+        "Unique Values": 54
+      },
+      {
+        "Column": "stay_id",
+        "Dtype": "int64",
+        "Non-Null Count": 1038,
+        "Null Count": 0,
+        "Null %": 0.0,
+        "Unique Values": 206
+      },
+      {
+        "Column": "charttime",
+        "Dtype": "str",
+        "Non-Null Count": 1038,
+        "Null Count": 0,
+        "Null %": 0.0,
+        "Unique Values": 1038
+      },
+      {
+        "Column": "temperature",
+        "Dtype": "float64",
+        "Non-Null Count": 579,
+        "Null Count": 459,
+        "Null %": 44.22,
+        "Unique Values": 76
+      },
+      {
+        "Column": "heartrate",
+        "Dtype": "float64",
+        "Non-Null Count": 1008,
+        "Null Count": 30,
+        "Null %": 2.89,
+        "Unique Values": 92
+      },
+      {
+        "Column": "resprate",
+        "Dtype": "float64",
+        "Non-Null Count": 990,
+        "Null Count": 48,
+        "Null %": 4.62,
+        "Unique Values": 29
+      },
+      {
+        "Column": "o2sat",
+        "Dtype": "float64",
+        "Non-Null Count": 971,
+        "Null Count": 67,
+        "Null %": 6.45,
+        "Unique Values": 14
+      },
+      {
+        "Column": "sbp",
+        "Dtype": "float64",
+        "Non-Null Count": 998,
+        "Null Count": 40,
+        "Null %": 3.85,
+        "Unique Values": 121
+      },
+      {
+        "Column": "dbp",
+        "Dtype": "float64",
+        "Non-Null Count": 998,
+        "Null Count": 40,
+        "Null %": 3.85,
+        "Unique Values": 76
+      },
+      {
+        "Column": "rhythm",
+        "Dtype": "str",
+        "Non-Null Count": 33,
+        "Null Count": 1005,
+        "Null %": 96.82,
+        "Unique Values": 8
+      },
+      {
+        "Column": "pain",
+        "Dtype": "str",
+        "Non-Null Count": 736,
+        "Null Count": 302,
+        "Null %": 29.09,
+        "Unique Values": 38
+      }
+    ],
+    "head": [
+      {
+        "subject_id": 10014729,
+        "stay_id": 37887480,
+        "charttime": "2125-03-19 13:22:00",
+        "temperature": NaN,
+        "heartrate": 124.0,
+        "resprate": 24.0,
+        "o2sat": 100.0,
+        "sbp": 93.0,
+        "dbp": 65.0,
+        "rhythm": NaN,
+        "pain": NaN
+      },
+      {
+        "subject_id": 10014729,
+        "stay_id": 37887480,
+        "charttime": "2125-03-19 18:28:00",
+        "temperature": 98.9,
+        "heartrate": 106.0,
+        "resprate": 18.0,
+        "o2sat": 100.0,
+        "sbp": 115.0,
+        "dbp": 70.0,
+        "rhythm": "Sinus Tachycardia",
+        "pain": "5"
+      },
+      {
+        "subject_id": 10014729,
+        "stay_id": 37887480,
+        "charttime": "2125-03-19 13:07:00",
+        "temperature": NaN,
+        "heartrate": 128.0,
+        "resprate": 18.0,
+        "o2sat": 100.0,
+        "sbp": 132.0,
+        "dbp": 96.0,
+        "rhythm": "Sinus Tachycardia",
+        "pain": NaN
+      },
+      {
+        "subject_id": 10014729,
+        "stay_id": 37887480,
+        "charttime": "2125-03-19 16:23:00",
+        "temperature": 99.8,
+        "heartrate": 115.0,
+        "resprate": 22.0,
+        "o2sat": 97.0,
+        "sbp": 114.0,
+        "dbp": 45.0,
+        "rhythm": "Sinus Tachycardia",
+        "pain": "0"
+      },
+      {
+        "subject_id": 10014729,
+        "stay_id": 37887480,
+        "charttime": "2125-03-19 13:24:00",
+        "temperature": NaN,
+        "heartrate": 125.0,
+        "resprate": NaN,
+        "o2sat": NaN,
+        "sbp": NaN,
+        "dbp": NaN,
+        "rhythm": NaN,
+        "pain": NaN
+      }
+    ]
+  }
+}

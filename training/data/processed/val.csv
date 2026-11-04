@@ -1,0 +1,30 @@
+subject_id,stay_id,temperature,heartrate,resprate,o2sat,sbp,dbp,pain,acuity,chiefcomplaint,gender,arrival_transport,race,gender_male,arrival_ambulance,temperature_na,heartrate_na,resprate_na,o2sat_na,sbp_na,dbp_na,pain_numeric,pain_unable_to_assess,pain_na,chiefcomplaint_clean,cc_chest_pain,cc_shortness_of_breath,cc_abdominal_pain,cc_altered_mental,cc_neurological,cc_trauma,cc_fever_infection,cc_cardiac_arrest_or_syncope,cc_hemorrhage,shock_index,pulse_pressure,mean_arterial_pressure,shock_index_elevated,esi_acuity,target,split
+10005866,34558830,98.0,89.0,18.0,98.0,134.0,71.0,,2.0,"Abd pain, LEAKING ASCITES",M,AMBULANCE,PORTUGUESE,1,1,1,1,1,1,1,1,5.0,0,1,"abd pain, leaking ascites",0,0,1,0,0,0,0,0,0,0.679,57.0,93.0,0,2.0,1,val
+10005866,30804580,97.4,66.0,18.0,99.0,111.0,68.0,8,2.0,"Abd pain, N/V",M,AMBULANCE,PORTUGUESE,1,1,0,0,0,0,0,0,8.0,0,0,"abd pain, n/v",0,0,1,0,0,0,0,0,0,0.595,43.0,82.33,0,2.0,1,val
+10018081,36836328,99.1,84.0,18.0,94.0,139.0,65.0,0,2.0,Dyspnea,M,AMBULANCE,WHITE,1,1,0,0,0,0,0,0,0.0,0,0,dyspnea,0,1,0,0,0,0,0,0,0,0.604,74.0,89.67,0,2.0,1,val
+10018081,33007927,99.1,100.0,16.0,98.0,131.0,55.0,0,2.0,"Wound eval, Transfer",M,AMBULANCE,WHITE,1,1,0,0,0,0,0,0,0.0,0,0,"wound eval, transfer",0,0,0,0,0,0,0,0,0,0.763,76.0,80.33,0,2.0,1,val
+10019003,38020791,98.1,97.0,16.0,93.0,117.0,60.0,5,2.0,"Abnormal CT, LUQ abd pain",F,WALK IN,WHITE,0,0,0,0,0,0,0,0,5.0,0,0,"abnormal ct, luq abd pain",0,0,1,0,0,0,0,0,0,0.829,57.0,79.0,0,2.0,1,val
+10020187,35766268,98.4,95.0,18.0,97.0,190.0,117.0,0,2.0,Facial numbness,F,WALK IN,HISPANIC/LATINO - SALVADORAN,0,0,0,0,0,0,0,0,0.0,0,0,facial numbness,0,0,0,0,1,0,0,0,0,0.5,73.0,141.33,0,2.0,1,val
+10019003,36686656,98.6,98.0,16.0,97.0,105.0,43.0,0,2.0,"Anemia, Neutropenia, Transfer",F,AMBULANCE,WHITE,0,1,0,0,0,0,0,0,0.0,0,0,"anemia, neutropenia, transfer",0,0,0,0,0,0,0,0,0,0.933,62.0,63.67,1,2.0,1,val
+10019003,31254712,98.4,96.0,15.0,97.0,98.0,56.0,0,2.0,"Weakness, Hypotension",F,AMBULANCE,WHITE,0,1,0,0,0,0,0,0,0.0,0,0,"weakness, hypotension",0,0,0,0,1,0,0,1,0,0.98,42.0,70.0,1,2.0,1,val
+10019003,38260469,99.1,96.0,17.0,96.0,114.0,66.0,0,2.0,"Weakness, GI bleed",F,WALK IN,WHITE,0,0,0,0,0,0,0,0,0.0,0,0,"weakness, gi bleed",0,0,0,0,1,0,0,0,1,0.842,48.0,82.0,0,2.0,1,val
+10026255,37844627,99.4,90.0,20.0,86.0,153.0,73.0,8,2.0,R RIB PAIN,M,WALK IN,WHITE,1,0,0,0,0,0,0,0,8.0,0,0,r rib pain,0,0,0,0,0,0,0,0,0,0.588,80.0,99.67,0,2.0,1,val
+10005866,32537287,98.0,82.0,22.0,100.0,157.0,82.0,10,2.0,"Abd pain, Diarrhea, Vomiting",M,WALK IN,PORTUGUESE,1,0,0,0,0,0,0,0,10.0,0,0,"abd pain, diarrhea, vomiting",0,0,1,0,0,0,0,0,0,0.522,75.0,107.0,0,2.0,1,val
+10005866,31121963,98.8,106.0,20.0,100.0,163.0,103.0,8,2.0,"Chest pain, N/V",M,AMBULANCE,PORTUGUESE,1,1,0,0,0,0,0,0,8.0,0,0,"chest pain, n/v",1,0,1,0,0,0,0,0,0,0.65,60.0,123.0,0,2.0,1,val
+10018081,38875576,96.2,98.0,22.0,95.0,111.0,49.0,5,2.0,"Abd pain, n/v/d",M,AMBULANCE,WHITE,1,1,0,0,0,0,0,0,5.0,0,0,"abd pain, n/v/d",0,0,1,0,0,0,0,0,0,0.883,62.0,69.67,0,2.0,1,val
+10020187,30689793,98.3,84.0,18.0,95.0,168.0,82.0,7,2.0,"Headache, SAH, Transfer",F,AMBULANCE,HISPANIC/LATINO - SALVADORAN,0,1,0,0,0,0,0,0,7.0,0,0,"headache, sah, transfer",0,0,0,0,1,0,0,0,0,0.5,86.0,110.67,0,2.0,1,val
+10019003,35568186,97.8,92.0,26.0,95.0,116.0,57.0,0,2.0,Anemia,F,AMBULANCE,WHITE,0,1,0,0,0,0,0,0,0.0,0,0,anemia,0,0,0,0,0,0,0,0,0,0.793,59.0,76.67,0,2.0,1,val
+10005866,35681380,98.0,76.0,18.0,99.0,147.0,92.0,10,3.0,RLQ abdominal pain,M,WALK IN,PORTUGUESE,1,0,0,0,0,0,0,0,10.0,0,0,rlq abdominal pain,0,0,1,0,0,0,0,0,0,0.517,55.0,110.33,0,3.0,0,val
+10005866,32281632,97.9,63.0,18.0,99.0,149.0,72.0,10,3.0,Abd pain,M,AMBULANCE,PORTUGUESE,1,1,0,0,0,0,0,0,10.0,0,0,abd pain,0,0,1,0,0,0,0,0,0,0.423,77.0,97.67,0,3.0,0,val
+10001217,39300221,98.0,75.0,20.0,98.0,132.0,95.0,0,3.0,PICC LINE INFECTION,F,WALK IN,WHITE,0,0,0,0,0,0,0,0,0.0,0,0,picc line infection,0,0,0,0,0,0,1,0,0,0.568,37.0,107.33,0,3.0,0,val
+10026255,34236274,99.9,95.0,28.0,98.0,150.0,101.0,8,3.0,"R Leg pain, Weakness",M,AMBULANCE,WHITE,1,1,0,0,0,0,0,0,8.0,0,0,"r leg pain, weakness",0,0,0,0,1,0,0,0,0,0.633,49.0,117.33,0,3.0,0,val
+10021487,31960365,99.8,106.0,16.0,97.0,110.0,69.0,8,3.0,ABD PAIN,M,WALK IN,WHITE,1,0,0,0,0,0,0,0,8.0,0,0,abd pain,0,0,1,0,0,0,0,0,0,0.964,41.0,82.67,1,3.0,0,val
+10001217,39866888,99.0,81.0,16.0,97.0,160.0,102.0,0,3.0,LEFT HAND PAINS,F,WALK IN,WHITE,0,0,0,0,0,0,0,0,0.0,0,0,left hand pains,0,0,0,0,0,0,0,0,0,0.506,58.0,121.33,0,3.0,0,val
+10018081,37593892,97.4,67.0,16.0,96.0,126.0,72.0,0,3.0,DISLODGED ABD TUBE,M,AMBULANCE,WHITE,1,1,0,0,0,0,0,0,0.0,0,0,dislodged abd tube,0,0,1,0,0,0,0,0,0,0.532,54.0,90.0,0,3.0,0,val
+10021487,37714209,96.7,114.0,14.0,96.0,119.0,93.0,5,3.0,"ABDOMINAL MASS, FEVER",M,WALK IN,WHITE,1,0,0,0,0,0,0,0,5.0,0,0,"abdominal mass, fever",0,0,1,0,0,0,1,0,0,0.958,26.0,101.67,1,3.0,0,val
+10009049,31628990,99.0,87.0,18.0,96.0,126.0,68.0,0,3.0,Chest pain,M,AMBULANCE,WHITE,1,1,0,0,0,0,0,0,0.0,0,0,chest pain,1,0,0,0,0,0,0,0,0,0.69,58.0,87.33,0,3.0,0,val
+10005866,31806264,98.2,84.0,18.0,100.0,175.0,80.0,10,3.0,"Abd pain, Right sided abdominal pain",M,WALK IN,PORTUGUESE,1,0,0,0,0,0,0,0,10.0,0,0,"abd pain, right sided abdominal pain",0,0,1,0,0,0,0,0,0,0.48,95.0,111.67,0,3.0,0,val
+10005866,30225689,97.6,72.0,16.0,100.0,163.0,81.0,10,3.0,Right sided abdominal pain,M,WALK IN,PORTUGUESE,1,0,0,0,0,0,0,0,10.0,0,0,right sided abdominal pain,0,0,1,0,0,0,0,0,0,0.442,82.0,108.33,0,3.0,0,val
+10005866,31023359,97.2,88.0,18.0,100.0,163.0,89.0,7,3.0,"Abd pain, N/V",M,WALK IN,PORTUGUESE,1,0,0,0,0,0,0,0,7.0,0,0,"abd pain, n/v",0,0,1,0,0,0,0,0,0,0.54,74.0,113.67,0,3.0,0,val
+10007795,39441314,97.6,118.0,18.0,100.0,151.0,92.0,4,3.0,?INFECTION,F,WALK IN,WHITE,0,0,0,0,0,0,0,0,4.0,0,0,?infection,0,0,0,0,0,0,1,0,0,0.781,59.0,111.67,0,3.0,0,val
+10007795,34807453,98.6,108.0,18.0,95.0,143.0,61.0,7,3.0,"Abd pain, Back pain",F,AMBULANCE,WHITE,0,1,0,0,0,0,0,0,7.0,0,0,"abd pain, back pain",0,0,1,0,0,0,0,0,0,0.755,82.0,88.33,0,3.0,0,val

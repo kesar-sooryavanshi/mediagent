@@ -88,6 +88,7 @@ export interface ClinicalReport {
   safety_findings?: SafetyFlag[];
   verification_status: string; // VERIFIED, PARTIALLY_SUPPORTED, UNVERIFIED, CONTRADICTED
   review_status: string; // DRAFT, AWAITING_REVIEW, APPROVED, REJECTED, OVERRIDDEN
+  structured_sections?: Record<string, any>;
   disclaimer: string;
   created_at: string;
   updated_at: string;
@@ -487,3 +488,61 @@ export interface ExportedReport {
   created_at: string;
 }
 
+// Phase 6: Enhanced Evidence Types
+export interface EvidenceItem {
+  chunk_id: string;
+  document_title: string;
+  source_identifier: string;
+  section?: string;
+  snippet: string;
+  publication_date?: string;
+  publisher?: string;
+  source_url?: string;
+  document_type?: string;
+  page_number?: number;
+  relevance_score: number;
+  relevance_percent: number;
+  relevance_label: 'HIGH' | 'MODERATE' | 'LOW';
+  citation?: string;
+}
+
+export interface EvidenceSearchResult {
+  retrieval_status: 'SUFFICIENT' | 'LIMITED' | 'NO_EVIDENCE_FOUND' | 'ERROR';
+  evidence_quality: string;
+  evidence_count: number;
+  results: EvidenceItem[];
+  query_used: string;
+  retrieval_backend: string;
+  corpus_size: number;
+}
+
+export interface KnowledgeBaseStatus {
+  is_indexed: boolean;
+  total_chunks: number;
+  uploaded_documents: number;
+  embedding_backend: string;
+  status: 'INDEXED' | 'NOT_INDEXED';
+}
+
+export interface KnowledgeDocumentItem {
+  id: string;
+  document_title: string;
+  source_identifier?: string;
+  publisher?: string;
+  publication_date?: string;
+  source_url?: string;
+  document_type: string;
+  ingest_status: string;
+  file_type?: string;
+  file_size?: number;
+  page_count?: number;
+  total_words?: number;
+  total_chunks?: number;
+  created_at?: string;
+}
+
+export interface KnowledgeDocumentList {
+  total_documents: number;
+  seeded_corpus: KnowledgeDocumentItem[];
+  uploaded_documents: KnowledgeDocumentItem[];
+}

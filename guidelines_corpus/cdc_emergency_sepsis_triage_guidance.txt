@@ -1,0 +1,29 @@
+Centers for Disease Control and Prevention (CDC)
+CDC Clinical Guidance for Triage of Patients with Suspected Sepsis and Septic Shock in Emergency Settings
+Publication Date: 2023-08-24 | Document Identifier: CDC-SEPSIS-TRIAGE-2023 | Document Type: CLINICAL_GUIDELINE
+Publisher: Centers for Disease Control and Prevention (CDC), U.S. Department of Health and Human Services
+Source URL: https://www.cdc.gov/sepsis/clinicaltools/emergency-triage.html
+
+Section 1: Early Identification and Triage Escalation
+Sepsis is a medical emergency that arises when the body's response to an infection damages its own tissues. In the emergency department, early identification and prompt treatment improve survival outcomes significantly. Triage personnel should evaluate any patient with a known or suspected infection for red-flag systemic signs. Patients with suspected sepsis who exhibit vital sign instability or altered mental status must be triaged as ESI Level 2 (High Risk) or ESI Level 1 (Immediate Resuscitation required if in refractory septic shock).
+
+Section 2: High-Risk Clinical Criteria and Vital Sign Thresholds
+Key warning signs and clinical criteria for immediate sepsis escalation include:
+- Hyperthermia (Temperature > 38.3 C or 101 F) or Hypothermia (Temperature < 36.0 C or 96.8 F)
+- Tachycardia: Heart rate greater than 90 beats per minute
+- Tachypnea: Respiratory rate greater than 20 breaths per minute or PaCO2 < 32 mmHg
+- Hypotension: Systolic blood pressure < 90 mmHg or Mean Arterial Pressure (MAP) < 65 mmHg
+- Hypoxia: Pulse oximetry SpO2 < 92% on ambient air
+- Acute change in mental status, acute lethargy, confusion, or disorientation
+- Signs of hypoperfusion: cool mottled extremities, delayed capillary refill > 3 seconds, or oliguria
+
+Section 3: First-Hour Sepsis Bundle Interventions
+Upon identification of suspected sepsis with organ dysfunction or hypotension, emergency teams must initiate the Surviving Sepsis Campaign / CDC 1-Hour Bundle:
+1. Measure serum lactate level immediately; remeasure within 2 to 4 hours if initial lactate is elevated (> 2.0 mmol/L).
+2. Obtain blood cultures prior to administration of antibiotics (2 sets: aerobic and anaerobic).
+3. Administer broad-spectrum empiric intravenous antimicrobials within 1 hour of recognition.
+4. Rapidly administer 30 mL/kg crystalloid fluid for hypotension (MAP < 65 mmHg) or lactate >= 4.0 mmol/L.
+5. Apply vasopressors (norepinephrine first-line) if patient remains hypotensive during or after fluid resuscitation to maintain MAP >= 65 mmHg.
+
+Section 4: Guideline Scope, Traceability and System Limitations
+This guidance provides evidence-grounded screening support for triage nurses and clinical teams. It is not an automated diagnostic system and must not supersede clinical physician assessment. Suspected immunocompromised patients, neutropenic oncology patients, and asplenic individuals may exhibit subtle presentations without classic fever; such patients warrant low threshold for ESI Level 2 escalation.

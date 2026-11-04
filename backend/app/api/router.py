@@ -13,7 +13,7 @@ from app.core.security import verify_password, create_access_token, get_current_
 from app.models.domain import (
     Case, AgentExecution, EvidenceChunk, Report, ClinicianReview, AuditEvent,
     EvaluationExperiment, User, SystemSetting, ResearchDocument, ResearchAnalysis,
-    GBMExperiment, ExportedReport
+    GBMExperiment, ExportedReport, KnowledgeDocument
 )
 from app.schemas.domain import (
     IntakeCreate, CaseResponse, ReportResponse, ClinicianReviewCreate,
@@ -21,6 +21,9 @@ from app.schemas.domain import (
     UserLogin, UserCreate, UserResponse, TokenResponse,
     ResearchDocumentResponse, ResearchAnalysisResponse,
     GBMTrainRequest, GBMExperimentResponse, ExportedReportResponse
+)
+from app.schemas.consensus import (
+    ConsensusResult, SafetyAssessment, CriticFeedback, HumanReviewRecord
 )
 from app.workflows.orchestrator import orchestrator
 from app.retrieval.vector_store import vector_store
@@ -517,6 +520,111 @@ def review_clinical_report(report_id: str, payload: ClinicianReviewCreate, db: S
     return review
 
 # -------------------------------------------------------------
+# PHASE 7: MULTI-AGENT CONSENSUS & CLINICIAN WORKFLOW
+# -------------------------------------------------------------
+@api_router.get("/v1/cases/{case_id}/consensus", tags=["Multi-Agent Consensus"])
+def get_case_consensus(case_id: str, db: Session = Depends(get_db)):
+    """
+    Returns the multi-agent consensus report, decision hierarchy,
+    agent voting matrix, critic audit, and safety findings for a case.
+    """
+    case = db.query(Case).filter(Case.id == case_id).first()
+    if not case:
+        raise HTTPException(status_code=404, detail="Case not found")
+
+    # Look for saved consensus event in audit log
+    event = (
+        db.query(AuditEvent)
+        .filter(AuditEvent.case_id == case_id, AuditEvent.event_type == "CONSENSUS_EVALUATED")
+        .order_by(AuditEvent.timestamp.desc())
+        .first()
+    )
+
+    if event and event.event_data:
+        return event.event_data
+
+    # Fallback: compute consensus on-the-fly from available agent executions
+    executions = db.query(AgentExecution).filter(AgentExecution.case_id == case_id).all()
+    exec_map = {ex.agent_name: ex.output_payload or {} for ex in executions}
+
+    from app.workflows.consensus_engine import MultiAgentConsensusEngine
+    consensus = MultiAgentConsensusEngine.evaluate(
+        case_id=case.id,
+        case_number=case.case_number,
+        intake_output=exec_map.get("Agent A — Intake & Fact Extraction Agent", {}),
+        evidence_output=exec_map.get("Agent D — Medical Evidence Retrieval Agent", {}),
+        triage_output=exec_map.get("Agent B — Triage Support Agent", {"recommended_esi": case.esi_level or 3}),
+        safety_output=exec_map.get("Agent C — Safety & Red-Flag Agent", {"final_safe_esi": case.esi_level or 3}),
+        critic_output=exec_map.get("Agent E — Critic & Verification Agent", {"critic_verdict": "APPROVED"}),
+        ml_prediction=exec_map.get("Agent B — Triage Support Agent", {}).get("ml_model_prediction")
+    )
+    return consensus
+
+@api_router.post("/v1/cases/{case_id}/review", tags=["Clinician Review"])
+def submit_case_review(case_id: str, payload: Dict[str, Any], db: Session = Depends(get_db)):
+    """
+    Clinician-in-the-loop sign-off.
+    Statuses: PENDING_REVIEW, REQUIRES_HUMAN_REVIEW, REVIEWED, REJECTED, INSUFFICIENT_INFORMATION.
+    """
+    case = db.query(Case).filter(Case.id == case_id).first()
+    if not case:
+        raise HTTPException(status_code=404, detail="Case not found")
+
+    status_val = payload.get("status", "REVIEWED")
+    allowed_statuses = ["PENDING_REVIEW", "REQUIRES_HUMAN_REVIEW", "REVIEWED", "REJECTED", "INSUFFICIENT_INFORMATION"]
+    if status_val not in allowed_statuses:
+        raise HTTPException(status_code=400, detail=f"Invalid status '{status_val}'. Allowed: {allowed_statuses}")
+
+    reviewer_name = payload.get("reviewer_name", "Dr. Marcus Vance, MD")
+    override_esi = payload.get("clinician_esi")
+    override_reason = payload.get("override_reason")
+    notes = payload.get("clinical_notes", "")
+
+    case.status = status_val
+    if override_esi is not None:
+        case.esi_level = int(override_esi)
+
+    # Update latest report review status
+    report = db.query(Report).filter(Report.case_id == case_id).order_by(Report.version.desc()).first()
+    if report:
+        report.review_status = status_val
+        if override_esi is not None:
+            report.esi_level = int(override_esi)
+            report.rationale += f" [Clinician Override]: ESI adjusted to {override_esi}. Reason: {override_reason or 'Clinical discretion'}."
+
+    # Record review
+    review = ClinicianReview(
+        report_id=report.id if report else "direct_case_review",
+        case_id=case.id,
+        reviewer_id=payload.get("reviewer_id", "user-clinician-1"),
+        reviewer_name=reviewer_name,
+        decision=status_val,
+        override_esi_level=override_esi,
+        override_reason=override_reason,
+        review_notes=notes
+    )
+    db.add(review)
+
+    audit = AuditEvent(
+        case_id=case.id,
+        event_type="CLINICIAN_REVIEW_SIGNED",
+        actor=reviewer_name,
+        description=f"Clinician marked case status as '{status_val}' (ESI: {case.esi_level}).",
+        event_data={"status": status_val, "override_esi": override_esi, "notes": notes}
+    )
+    db.add(audit)
+    db.commit()
+
+    return {
+        "case_id": case.id,
+        "case_number": case.case_number,
+        "status": case.status,
+        "esi_level": case.esi_level,
+        "reviewer_name": reviewer_name,
+        "reviewed_at": datetime.now(timezone.utc).isoformat()
+    }
+
+# -------------------------------------------------------------
 # AGENT ACTIVITY & AUDIT TIMELINE
 # -------------------------------------------------------------
 @api_router.get("/v1/cases/{case_id}/activity", tags=["Activity"])
@@ -524,9 +632,61 @@ def get_case_activity(case_id: str, db: Session = Depends(get_db)):
     executions = db.query(AgentExecution).filter(AgentExecution.case_id == case_id).order_by(AgentExecution.start_time.asc()).all()
     audit_events = db.query(AuditEvent).filter(AuditEvent.case_id == case_id).order_by(AuditEvent.timestamp.asc()).all()
     
+    # Transform raw executions into clean, explainable cards without raw chain-of-thought
+    explainable_steps = []
+    for idx, ex in enumerate(executions, 1):
+        out = ex.output_payload or {}
+        inp = ex.input_payload or {}
+        
+        # Build concise summaries
+        input_summary = ""
+        output_summary = ""
+        warnings = []
+        evidence_refs = []
+
+        if "Intake" in ex.agent_name:
+            input_summary = f"Complaint: '{inp.get('chief_complaint', '')[:60]}...' | Vitals provided: {bool(inp.get('vitals'))}"
+            output_summary = f"Extracted {len(out.get('extracted_facts') or {})} structured clinical facts, identified {len(out.get('missing_facts') or [])} gaps."
+        elif "Evidence" in ex.agent_name:
+            input_summary = f"Search query: '{out.get('query_used', '')[:60]}...'"
+            output_summary = f"Retrieved {out.get('evidence_count', 0)} guideline passages (Quality: {out.get('evidence_quality', 'SUFFICIENT')})."
+            evidence_refs = [f"[{e.get('source_identifier')}] {e.get('document_title')}" for e in (out.get("evidence_items") or [])[:3]]
+        elif "Triage" in ex.agent_name:
+            input_summary = f"Pre-vital assessment with {len(out.get('vital_triggers', []))} vital triggers."
+            ml_pred = out.get("ml_model_prediction") or {}
+            ml_text = f" | ML XGBoost: {ml_pred.get('class_label', 'N/A')}" if ml_pred.get("status") == "SUCCESS" else ""
+            output_summary = f"Recommended ESI Level {out.get('recommended_esi', 3)} ({out.get('priority', 'MEDIUM')} priority){ml_text}."
+            warnings = out.get("vital_triggers", [])
+        elif "Safety" in ex.agent_name:
+            input_summary = f"Evaluated proposed ESI {out.get('proposed_esi', 3)} against vital thresholds & red flags."
+            output_summary = f"Safe ESI floor: {out.get('final_safe_esi', 3)} (Override applied: {out.get('under_triage_detected', False)})."
+            warnings = [r.get("reason", "") for r in (out.get("triggered_rules") or [])]
+        elif "Critic" in ex.agent_name:
+            input_summary = "Adversarial cross-audit of triage recommendation, ML output, and safety rules."
+            output_summary = f"Verdict: {out.get('critic_verdict', 'APPROVED')} ({out.get('critic_explanation', '')[:80]}...)"
+            warnings = out.get("contradictions", []) + out.get("unsupported_claims", [])
+        elif "Report" in ex.agent_name:
+            input_summary = "Synthesizing guideline-grounded multi-agent triage encounter summary."
+            output_summary = f"Drafted clinical report (Verification status: {out.get('verification_status', 'VERIFIED')})."
+
+        explainable_steps.append({
+            "order": idx,
+            "agent_name": ex.agent_name,
+            "step_name": ex.step_name,
+            "status": ex.status,
+            "confidence_score": ex.confidence_score,
+            "duration_ms": ex.duration_ms,
+            "timestamp": ex.start_time.isoformat() if ex.start_time else None,
+            "input_summary": input_summary,
+            "output_summary": output_summary,
+            "evidence_references": evidence_refs,
+            "warnings": warnings
+        })
+
     return {
         "case_id": case_id,
         "agent_executions": executions,
+        "explainable_timeline": explainable_steps,
         "audit_events": audit_events
     }
 
@@ -772,10 +932,503 @@ def download_report_file(report_id: str, db: Session = Depends(get_db)):
     if not rep or not os.path.exists(rep.file_path):
         raise HTTPException(status_code=404, detail="Exported report file not found on disk")
     
-    media_type = "application/pdf" if rep.format == "PDF" else "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
+    if rep.format == "PDF":
+        media_type = "application/pdf"
+    elif rep.format == "DOCX":
+        media_type = "application/vnd.openxmlformats-officedocument.wordprocessingml.document"
+    else:
+        media_type = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
     return FileResponse(
         path=rep.file_path,
         filename=rep.filename,
         media_type=media_type
     )
+
+# -------------------------------------------------------------
+# PHASE 8: CLINICAL REPORT GENERATION & EXPORT
+# -------------------------------------------------------------
+@api_router.post("/v1/cases/{case_id}/reports/generate", tags=["Reports"])
+def generate_clinical_report_for_case(case_id: str, db: Session = Depends(get_db)):
+    """
+    Invokes Agent F to generate/regenerate a 9-section structured clinical report
+    using verified case facts, ML predictions, safety gates, evidence, and consensus.
+    """
+    case = db.query(Case).filter(Case.id == case_id).first()
+    if not case:
+        raise HTTPException(status_code=404, detail="Case not found")
+
+    executions = db.query(AgentExecution).filter(AgentExecution.case_id == case_id).all()
+    exec_map = {ex.agent_name: ex.output_payload or {} for ex in executions}
+
+    # Fetch latest consensus event
+    cons_event = (
+        db.query(AuditEvent)
+        .filter(AuditEvent.case_id == case_id, AuditEvent.event_type == "CONSENSUS_EVALUATED")
+        .order_by(AuditEvent.timestamp.desc())
+        .first()
+    )
+    consensus_res = cons_event.event_data if cons_event else None
+
+    # Fetch latest review
+    latest_review = (
+        db.query(ClinicianReview)
+        .filter(ClinicianReview.case_id == case_id)
+        .order_by(ClinicianReview.reviewed_at.desc())
+        .first()
+    )
+    review_dict = {
+        "status": latest_review.decision,
+        "reviewer_name": latest_review.reviewer_name,
+        "reviewer_id": latest_review.reviewer_id,
+        "reviewed_at": latest_review.reviewed_at.isoformat() if latest_review.reviewed_at else None,
+        "override_esi": latest_review.override_esi_level,
+        "override_reason": latest_review.override_reason,
+        "clinical_notes": latest_review.review_notes
+    } if latest_review else None
+
+    evidence_results = vector_store.search(
+        query=f"{case.chief_complaint} {case.symptoms}",
+        top_k=4,
+        db_session=db
+    )
+
+    triage_out = exec_map.get("Agent B — Triage Support Agent", {
+        "recommended_esi": case.esi_level or 3,
+        "rationale": "Clinical evaluation based on intake facts."
+    })
+    safety_out = exec_map.get("Agent C — Safety & Red-Flag Agent", {
+        "final_safe_esi": case.esi_level or 3,
+        "triggered_rules": case.safety_flags or []
+    })
+    critic_out = exec_map.get("Agent E — Critic & Verification Agent", {
+        "critic_verdict": "APPROVED",
+        "critic_approved": True,
+        "audited_claims": []
+    })
+
+    case_dict = {
+        "case_number": case.case_number,
+        "patient_age": case.patient_age,
+        "patient_gender": case.patient_gender,
+        "chief_complaint": case.chief_complaint,
+        "symptoms": case.symptoms,
+        "onset_duration": case.onset_duration,
+        "severity": case.severity,
+        "symptom_progression": case.symptom_progression,
+        "medical_history": case.medical_history,
+        "medications": case.medications,
+        "allergies": case.allergies,
+        "vitals": case.vitals or {}
+    }
+
+    report_res = orchestrator.agent_f.run(
+        case_data=case_dict,
+        intake_output=exec_map.get("Agent A — Intake & Fact Extraction Agent", {}),
+        triage_output=triage_out,
+        safety_output=safety_out,
+        critic_output=critic_out,
+        evidence_items=evidence_results,
+        consensus_result=consensus_res,
+        clinician_review=review_dict
+    )
+
+    payload = report_res["output_payload"]
+
+    existing_report = db.query(Report).filter(Report.case_id == case.id).order_by(Report.version.desc()).first()
+    new_version = (existing_report.version + 1) if existing_report else 1
+
+    report = Report(
+        case_id=case.id,
+        version=new_version,
+        title=payload["title"],
+        summary=payload["summary"],
+        patient_reported_symptoms=payload["patient_reported_symptoms"],
+        vitals_summary=payload["vitals_summary"],
+        missing_information=payload["missing_information"],
+        triage_recommendation=payload["triage_recommendation"],
+        esi_level=payload["esi_level"],
+        rationale=payload["rationale"],
+        evidence_citations=payload["evidence_citations"],
+        safety_findings=payload["safety_findings"],
+        verification_status=payload["verification_status"],
+        review_status=payload["review_status"],
+        structured_sections=payload["structured_sections"],
+        disclaimer=payload["disclaimer"]
+    )
+    db.add(report)
+    db.commit()
+    db.refresh(report)
+
+    audit = AuditEvent(
+        case_id=case.id,
+        event_type="CLINICAL_REPORT_GENERATED",
+        actor="Agent F — Clinical Report Agent",
+        description=f"Generated structured 9-section report v{new_version} for case {case.case_number}.",
+        event_data={"report_id": report.id, "version": new_version}
+    )
+    db.add(audit)
+    db.commit()
+
+    return report
+
+@api_router.post("/v1/cases/{case_id}/reports/export/pdf", response_model=ExportedReportResponse, tags=["Reports"])
+def export_clinical_report_pdf(case_id: str, db: Session = Depends(get_db), user: Optional[User] = Depends(get_current_user_optional)):
+    case = db.query(Case).filter(Case.id == case_id).first()
+    if not case:
+        raise HTTPException(status_code=404, detail="Case not found")
+
+    report = db.query(Report).filter(Report.case_id == case_id).order_by(Report.version.desc()).first()
+    if not report:
+        raise HTTPException(status_code=404, detail="No clinical report found for this case. Run assessment first.")
+
+    rep = report_export_service.generate_clinical_case_pdf_report(
+        report=report,
+        case=case,
+        db=db,
+        user_id=user.id if user else None
+    )
+    return rep
+
+@api_router.post("/v1/cases/{case_id}/reports/export/docx", tags=["Reports"])
+def export_clinical_report_docx(case_id: str, db: Session = Depends(get_db), user: Optional[User] = Depends(get_current_user_optional)):
+    case = db.query(Case).filter(Case.id == case_id).first()
+    if not case:
+        raise HTTPException(status_code=404, detail="Case not found")
+
+    report = db.query(Report).filter(Report.case_id == case_id).order_by(Report.version.desc()).first()
+    if not report:
+        raise HTTPException(status_code=404, detail="No clinical report found for this case. Run assessment first.")
+
+    res = report_export_service.generate_clinical_case_docx_report(
+        report=report,
+        case=case,
+        db=db,
+        user_id=user.id if user else None
+    )
+    return res
+
+@api_router.get("/v1/cases/{case_id}/reports/history", tags=["Reports"])
+def get_case_report_history(case_id: str, db: Session = Depends(get_db)):
+    reports = db.query(Report).filter(Report.case_id == case_id).order_by(Report.version.desc()).all()
+    exported = db.query(ExportedReport).filter(ExportedReport.title.like(f"%{case_id}%")).all()
+    return {
+        "case_id": case_id,
+        "reports": reports,
+        "exports": exported
+    }
+
+
+# =============================================================================
+# PHASE 6: RAG KNOWLEDGE BASE MANAGEMENT
+# =============================================================================
+
+@api_router.get("/v1/knowledge/status", tags=["Knowledge Base"])
+def get_knowledge_base_status(db: Session = Depends(get_db)):
+    """Return current state of the vector knowledge base."""
+    chunk_count = db.query(EvidenceChunk).count()
+    doc_count = db.query(KnowledgeDocument).count()
+    return {
+        "is_indexed": vector_store.is_indexed,
+        "total_chunks": chunk_count,
+        "uploaded_documents": doc_count,
+        "embedding_backend": vector_store.embedding_backend,
+        "status": "INDEXED" if vector_store.is_indexed else "NOT_INDEXED",
+    }
+
+
+@api_router.get("/v1/knowledge/documents", tags=["Knowledge Base"])
+def list_knowledge_documents(
+    document_type: Optional[str] = None,
+    db: Session = Depends(get_db)
+):
+    """List all documents in the medical knowledge base (seeded + uploaded)."""
+    # Seeded corpus chunks grouped by source_identifier
+    from sqlalchemy import func
+    seeded_query = (
+        db.query(
+            EvidenceChunk.source_identifier,
+            EvidenceChunk.document_title,
+            EvidenceChunk.publication_date,
+            func.count(EvidenceChunk.id).label("chunk_count")
+        )
+        .group_by(
+            EvidenceChunk.source_identifier,
+            EvidenceChunk.document_title,
+            EvidenceChunk.publication_date
+        )
+        .all()
+    )
+
+    # Seeded corpus sources
+    seeded_sources = {}
+    for row in seeded_query:
+        seeded_sources[row.source_identifier] = {
+            "source_identifier": row.source_identifier,
+            "document_title": row.document_title,
+            "publication_date": row.publication_date,
+        }
+
+    # Uploaded documents
+    query = db.query(KnowledgeDocument)
+    if document_type:
+        query = query.filter(KnowledgeDocument.document_type == document_type)
+    docs = query.order_by(KnowledgeDocument.created_at.desc()).all()
+
+    # Merged response: seeded corpus first, then uploads
+    seeded_list = [
+        {
+            "id": f"seeded_{sid}",
+            "document_title": info["document_title"],
+            "source_identifier": sid,
+            "publisher": next(
+                (c.get("publisher", "") for c in [
+                    next((ch.chunk_metadata or {} for ch in
+                         db.query(EvidenceChunk)
+                           .filter(EvidenceChunk.source_identifier == sid)
+                           .limit(1).all()), {})
+                ]), ""),
+            "publication_date": info["publication_date"],
+            "source_url": "",
+            "document_type": "CLINICAL_GUIDELINE",
+            "ingest_status": "SEEDED",
+            "total_chunks": next(
+                (r.chunk_count for r in seeded_query if r.source_identifier == sid), 0
+            ),
+            "created_at": None,
+        }
+        for sid, info in seeded_sources.items()
+    ]
+
+    uploaded_list = [
+        {
+            "id": d.id,
+            "document_title": d.document_title,
+            "source_identifier": d.source_identifier,
+            "publisher": d.publisher,
+            "publication_date": d.publication_date,
+            "source_url": d.source_url,
+            "document_type": d.document_type,
+            "ingest_status": d.ingest_status,
+            "file_type": d.file_type,
+            "file_size": d.file_size,
+            "page_count": d.page_count,
+            "total_words": d.total_words,
+            "total_chunks": d.total_chunks,
+            "created_at": d.created_at.isoformat() if d.created_at else None,
+        }
+        for d in docs
+    ]
+
+    return {
+        "total_documents": len(seeded_list) + len(uploaded_list),
+        "seeded_corpus": seeded_list,
+        "uploaded_documents": uploaded_list,
+    }
+
+
+@api_router.post("/v1/knowledge/upload", tags=["Knowledge Base"])
+async def upload_knowledge_document(
+    file: UploadFile = File(...),
+    document_title: str = Form(""),
+    publisher: str = Form(""),
+    publication_date: str = Form(""),
+    source_url: str = Form(""),
+    document_type: str = Form("UPLOADED"),
+    chunk_size: int = Form(400),
+    overlap: int = Form(80),
+    db: Session = Depends(get_db),
+    user: Optional[User] = Depends(get_current_user_optional),
+):
+    """
+    Upload a PDF or plain-text document to the medical knowledge base.
+    Extracts text, chunks, embeds and indexes it for semantic retrieval.
+    Returns the ingested document record with chunk count.
+    """
+    from app.retrieval.document_processor import process_document, SUPPORTED_TYPES
+
+    # Validate extension before reading
+    fname = file.filename or "unknown"
+    allowed_exts = (".pdf", ".txt", ".md")
+    if not any(fname.lower().endswith(ext) for ext in allowed_exts):
+        raise HTTPException(
+            status_code=400,
+            detail=f"Unsupported file type. Allowed: PDF, TXT, Markdown. Received: '{fname}'"
+        )
+
+    file_bytes = await file.read()
+    content_type = file.content_type or "application/octet-stream"
+
+    # Validate size
+    if len(file_bytes) > 20 * 1024 * 1024:
+        raise HTTPException(status_code=400, detail="File exceeds maximum allowed size (20 MB).")
+
+    # Chunk and process
+    result = process_document(
+        file_bytes=file_bytes,
+        filename=fname,
+        content_type=content_type,
+        document_title=document_title,
+        publisher=publisher,
+        publication_date=publication_date,
+        source_url=source_url,
+        document_type=document_type,
+        chunk_size=chunk_size,
+        overlap=overlap,
+    )
+
+    if result["status"] == "ERROR":
+        raise HTTPException(status_code=422, detail=result["error"])
+
+    meta = result["metadata"]
+
+    # Check for duplicate by content hash
+    existing = db.query(KnowledgeDocument).filter(
+        KnowledgeDocument.content_hash == meta["content_hash"]
+    ).first()
+    if existing:
+        raise HTTPException(
+            status_code=409,
+            detail=f"Document already ingested (content hash match). Title: '{existing.document_title}'"
+        )
+
+    # Persist KnowledgeDocument record
+    doc_record = KnowledgeDocument(
+        filename=fname,
+        document_title=meta["document_title"],
+        publisher=meta["publisher"],
+        publication_date=meta["publication_date"],
+        source_url=meta["source_url"],
+        document_type=document_type,
+        file_type="pdf" if fname.lower().endswith(".pdf") else "txt",
+        file_size=len(file_bytes),
+        page_count=meta["total_pages"],
+        total_words=meta["total_words"],
+        total_chunks=meta["total_chunks"],
+        chunk_size=chunk_size,
+        overlap=overlap,
+        source_identifier=meta["source_identifier"],
+        content_hash=meta["content_hash"],
+        ingest_status="PROCESSED",
+        ingest_metadata=meta["inferred_metadata"],
+        uploaded_by=user.id if user else "anonymous",
+    )
+    db.add(doc_record)
+    db.flush()  # get ID
+
+    # Persist EvidenceChunks
+    chunk_records = []
+    for chunk in result["chunks"]:
+        ec = EvidenceChunk(
+            document_title=chunk["document_title"],
+            source_identifier=chunk["source_identifier"],
+            section=chunk["section"],
+            content=chunk["content"],
+            publication_date=chunk["publication_date"],
+            chunk_metadata=chunk["chunk_metadata"],
+        )
+        db.add(ec)
+        chunk_records.append(ec)
+    db.commit()
+
+    # Refresh to get IDs then incrementally update in-memory index
+    for ec in chunk_records:
+        db.refresh(ec)
+
+    incremental = [
+        {
+            "id": ec.id,
+            "document_title": ec.document_title,
+            "source_identifier": ec.source_identifier,
+            "section": ec.section,
+            "content": ec.content,
+            "publication_date": ec.publication_date,
+            "publisher": (ec.chunk_metadata or {}).get("publisher", ""),
+            "source_url": (ec.chunk_metadata or {}).get("source_url", ""),
+            "document_type": (ec.chunk_metadata or {}).get("document_type", document_type),
+            "page_number": (ec.chunk_metadata or {}).get("page_number"),
+            "chunk_metadata": ec.chunk_metadata,
+        }
+        for ec in chunk_records
+    ]
+    vector_store.add_chunks_to_index(incremental)
+
+    # Audit event
+    audit = AuditEvent(
+        event_type="KNOWLEDGE_DOCUMENT_UPLOADED",
+        actor=user.email if user else "anonymous",
+        description=(
+            f"Ingested document '{meta['document_title']}' into RAG knowledge base. "
+            f"{meta['total_chunks']} chunks indexed ({meta['total_pages']} pages, {meta['total_words']} words)."
+        ),
+        event_data={"document_id": doc_record.id, "source_identifier": meta["source_identifier"]}
+    )
+    db.add(audit)
+    db.commit()
+
+    return {
+        "id": doc_record.id,
+        "document_title": meta["document_title"],
+        "source_identifier": meta["source_identifier"],
+        "publisher": meta["publisher"],
+        "publication_date": meta["publication_date"],
+        "source_url": meta["source_url"],
+        "document_type": document_type,
+        "file_type": doc_record.file_type,
+        "file_size": len(file_bytes),
+        "page_count": meta["total_pages"],
+        "total_words": meta["total_words"],
+        "total_chunks": meta["total_chunks"],
+        "ingest_status": "PROCESSED",
+        "embedding_backend": vector_store.embedding_backend,
+        "message": f"Document successfully ingested. {meta['total_chunks']} passages indexed."
+    }
+
+
+@api_router.delete("/v1/knowledge/documents/{doc_id}", tags=["Knowledge Base"])
+def delete_knowledge_document(doc_id: str, db: Session = Depends(get_db)):
+    """Remove an uploaded document and all its indexed chunks from the knowledge base."""
+    doc = db.query(KnowledgeDocument).filter(KnowledgeDocument.id == doc_id).first()
+    if not doc:
+        raise HTTPException(status_code=404, detail="Knowledge document not found.")
+
+    # Remove associated EvidenceChunks
+    source_id = doc.source_identifier
+    removed = db.query(EvidenceChunk).filter(
+        EvidenceChunk.source_identifier == source_id
+    ).count()
+    db.query(EvidenceChunk).filter(
+        EvidenceChunk.source_identifier == source_id
+    ).delete()
+    db.delete(doc)
+    db.commit()
+
+    # Full rebuild of index after deletion
+    vector_store.rebuild_from_db(db)
+
+    audit = AuditEvent(
+        event_type="KNOWLEDGE_DOCUMENT_DELETED",
+        actor="system",
+        description=f"Removed document '{doc.document_title}' and {removed} chunks from knowledge base.",
+        event_data={"document_id": doc_id, "source_identifier": source_id}
+    )
+    db.add(audit)
+    db.commit()
+
+    return {
+        "message": f"Document '{doc.document_title}' and {removed} chunks removed from knowledge base.",
+        "document_id": doc_id,
+        "chunks_removed": removed,
+    }
+
+
+@api_router.get("/v1/evidence/search", tags=["Evidence"])
+def search_evidence_corpus(
+    query: str = Query(..., description="Medical evidence query"),
+    top_k: int = Query(6, ge=1, le=20),
+    db: Session = Depends(get_db)
+):
+    """Enhanced semantic evidence search with full source metadata."""
+    from app.agents.evidence_agent import EvidenceAgent
+    agent = EvidenceAgent()
+    return agent.search(query=query, top_k=top_k, db_session=db)
 

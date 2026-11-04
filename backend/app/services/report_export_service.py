@@ -285,6 +285,402 @@ class ReportExportService:
 
         return rep
 
+    def generate_clinical_case_pdf_report(
+        self,
+        report: Any,
+        case: Any,
+        db: Optional[Session] = None,
+        user_id: Optional[str] = None
+    ) -> ExportedReport:
+        """
+        Generates a 9-section clinical decision support PDF report (Sections A-I)
+        using ReportLab with clean, professional clinical typography and tables.
+        """
+        report_id = str(uuid.uuid4())
+        filename = f"Clinical_Report_{case.case_number}_{datetime.now().strftime('%Y%m%d_%H%M%S')}_{report_id[:8]}.pdf"
+        file_path = os.path.join(REPORTS_DIR, filename)
+
+        doc_pdf = SimpleDocTemplate(
+            file_path,
+            pagesize=letter,
+            rightMargin=36,
+            leftMargin=36,
+            topMargin=36,
+            bottomMargin=36
+        )
+
+        styles = getSampleStyleSheet()
+
+        title_style = ParagraphStyle(
+            'ClinTitle',
+            parent=styles['Heading1'],
+            fontSize=18,
+            leading=22,
+            textColor=colors.HexColor('#0f172a'),
+            fontName='Helvetica-Bold',
+            spaceAfter=4
+        )
+        subtitle_style = ParagraphStyle(
+            'ClinSub',
+            parent=styles['Normal'],
+            fontSize=9,
+            leading=13,
+            textColor=colors.HexColor('#64748b'),
+            spaceAfter=12
+        )
+        section_style = ParagraphStyle(
+            'ClinSection',
+            parent=styles['Heading2'],
+            fontSize=11,
+            leading=15,
+            textColor=colors.HexColor('#0369a1'),
+            fontName='Helvetica-Bold',
+            spaceBefore=10,
+            spaceAfter=4,
+            keepWithNext=True
+        )
+        body_style = ParagraphStyle(
+            'ClinBody',
+            parent=styles['Normal'],
+            fontSize=8.5,
+            leading=12,
+            textColor=colors.HexColor('#334155')
+        )
+        body_bold = ParagraphStyle(
+            'ClinBodyBold',
+            parent=styles['Normal'],
+            fontSize=8.5,
+            leading=12,
+            fontName='Helvetica-Bold',
+            textColor=colors.HexColor('#0f172a')
+        )
+        alert_style = ParagraphStyle(
+            'ClinAlert',
+            parent=styles['Normal'],
+            fontSize=8,
+            leading=11,
+            textColor=colors.HexColor('#991b1b')
+        )
+        disclaimer_style = ParagraphStyle(
+            'ClinDisclaimer',
+            parent=styles['Normal'],
+            fontSize=7.5,
+            leading=10.5,
+            textColor=colors.HexColor('#475569'),
+            fontName='Helvetica-Oblique'
+        )
+
+        story = []
+
+        # Header Title
+        story.append(Paragraph(f"MediAgent Clinical Decision Support Report — {case.case_number}", title_style))
+        story.append(Paragraph(
+            f"<b>Generated:</b> {datetime.now(timezone.utc).strftime('%Y-%m-%d %H:%M:%S UTC')} | "
+            f"<b>Report Version:</b> {report.version} | <b>Encounter Type:</b> Emergency Triage | "
+            f"<b>Research Prototype:</b> MIMIC-IV-ED Supervised Architecture",
+            subtitle_style
+        ))
+
+        # Disclaimer Banner
+        banner_table = Table(
+            [[Paragraph(
+                "<b>RESEARCH DECISION-SUPPORT NOTICE:</b> This automated triage synthesis is for research and experimental "
+                "evaluation only. It does not provide medical diagnosis or autonomous disposition. Independent clinician verification is required.",
+                alert_style
+            )]],
+            colWidths=[540]
+        )
+        banner_table.setStyle(TableStyle([
+            ('BACKGROUND', (0, 0), (-1, -1), colors.HexColor('#fef2f2')),
+            ('BOX', (0, 0), (-1, -1), 1, colors.HexColor('#fca5a5')),
+            ('PADDING', (0, 0), (-1, -1), 6),
+        ]))
+        story.append(banner_table)
+        story.append(Spacer(1, 8))
+
+        sec = report.structured_sections or {}
+
+        # -------------------------------------------------------------
+        # Section A: Case Information
+        # -------------------------------------------------------------
+        story.append(Paragraph("A. Case & Demographic Information", section_style))
+        sec_a = sec.get("section_a_case_information", {})
+        case_info_data = [
+            [
+                Paragraph("<b>Case Reference:</b>", body_style),
+                Paragraph(str(sec_a.get("case_reference", case.case_number)), body_bold),
+                Paragraph("<b>Encounter Type:</b>", body_style),
+                Paragraph(str(sec_a.get("encounter_type", "ED Triage")), body_style),
+            ],
+            [
+                Paragraph("<b>Patient Age/Gender:</b>", body_style),
+                Paragraph(f"{sec_a.get('patient_age', 'N/A')} / {sec_a.get('patient_gender', 'N/A')}", body_style),
+                Paragraph("<b>Arrival Transport:</b>", body_style),
+                Paragraph(str(sec_a.get("arrival_transport", "Walk-in")), body_style),
+            ],
+            [
+                Paragraph("<b>Information Completeness:</b>", body_style),
+                Paragraph(str(sec_a.get("information_completeness", "COMPLETE")), body_bold),
+                Paragraph("<b>Data Source:</b>", body_style),
+                Paragraph(str(sec_a.get("data_source", "MIMIC-IV-ED Demo v2.2")), body_style),
+            ]
+        ]
+        t_a = Table(case_info_data, colWidths=[120, 150, 120, 150])
+        t_a.setStyle(TableStyle([
+            ('BACKGROUND', (0, 0), (-1, -1), colors.HexColor('#f8fafc')),
+            ('GRID', (0, 0), (-1, -1), 0.5, colors.HexColor('#e2e8f0')),
+            ('PADDING', (0, 0), (-1, -1), 4),
+        ]))
+        story.append(t_a)
+        story.append(Spacer(1, 8))
+
+        # -------------------------------------------------------------
+        # Section B: Clinical Summary
+        # -------------------------------------------------------------
+        story.append(Paragraph("B. Clinical Summary & Observations", section_style))
+        sec_b = sec.get("section_b_clinical_summary", {})
+        summary_rows = [
+            [Paragraph("<b>Chief Complaint:</b>", body_style), Paragraph(str(sec_b.get("chief_complaint", case.chief_complaint)), body_bold)],
+            [Paragraph("<b>Reported Symptoms:</b>", body_style), Paragraph(str(sec_b.get("patient_reported_symptoms", case.symptoms)), body_style)],
+            [Paragraph("<b>Vital Signs:</b>", body_style), Paragraph(str(sec_b.get("available_vital_signs", report.vitals_summary)), body_style)],
+            [Paragraph("<b>Medical History & Meds:</b>", body_style), Paragraph(f"History: {sec_b.get('medical_history', 'N/A')} | Meds: {sec_b.get('medications', 'N/A')}", body_style)],
+            [Paragraph("<b>Information Gaps:</b>", body_style), Paragraph(", ".join(sec_b.get("missing_or_uncertain_information", [])) or "None identified", body_style)]
+        ]
+        t_b = Table(summary_rows, colWidths=[130, 410])
+        t_b.setStyle(TableStyle([
+            ('BACKGROUND', (0, 0), (-1, -1), colors.HexColor('#ffffff')),
+            ('GRID', (0, 0), (-1, -1), 0.5, colors.HexColor('#e2e8f0')),
+            ('PADDING', (0, 0), (-1, -1), 4),
+        ]))
+        story.append(t_b)
+        story.append(Spacer(1, 8))
+
+        # -------------------------------------------------------------
+        # Section C: Machine Learning Model Assessment
+        # -------------------------------------------------------------
+        story.append(Paragraph("C. Machine Learning Model Assessment (XGBoost)", section_style))
+        sec_c = sec.get("section_c_ml_assessment", {})
+        if sec_c.get("model_status") == "AVAILABLE":
+            high_prob_pct = f"{sec_c.get('high_acuity_probability', 0.0)*100:.1f}%"
+            std_prob_pct = f"{sec_c.get('standard_acuity_probability', 0.0)*100:.1f}%"
+            hemo = sec_c.get("derived_hemodynamics") or {}
+            ml_rows = [
+                [
+                    Paragraph("<b>Model Name:</b>", body_style), Paragraph(f"{sec_c.get('model_name')} v{sec_c.get('model_version')}", body_style),
+                    Paragraph("<b>Predicted Category:</b>", body_style), Paragraph(str(sec_c.get("predicted_acuity_category")), body_bold)
+                ],
+                [
+                    Paragraph("<b>High-Acuity Probability:</b>", body_style), Paragraph(high_prob_pct, body_bold),
+                    Paragraph("<b>Standard-Acuity Probability:</b>", body_style), Paragraph(std_prob_pct, body_style)
+                ],
+                [
+                    Paragraph("<b>Shock Index:</b>", body_style), Paragraph(str(hemo.get("shock_index") or "N/A"), body_style),
+                    Paragraph("<b>Mean Arterial Pressure:</b>", body_style), Paragraph(f"{hemo.get('mean_arterial_pressure') or 'N/A'} mmHg", body_style)
+                ]
+            ]
+        else:
+            ml_rows = [
+                [Paragraph("<b>Model Status:</b>", body_style), Paragraph(f"UNAVAILABLE ({sec_c.get('error', 'Fallback to rules')})", body_style)]
+            ]
+        t_c = Table(ml_rows, colWidths=[130, 140, 130, 140] if sec_c.get("model_status") == "AVAILABLE" else [130, 410])
+        t_c.setStyle(TableStyle([
+            ('BACKGROUND', (0, 0), (-1, -1), colors.HexColor('#f0fdf4')),
+            ('GRID', (0, 0), (-1, -1), 0.5, colors.HexColor('#bbf7d0')),
+            ('PADDING', (0, 0), (-1, -1), 4),
+        ]))
+        story.append(t_c)
+        story.append(Spacer(1, 8))
+
+        # -------------------------------------------------------------
+        # Section D: Medical Evidence (RAG)
+        # -------------------------------------------------------------
+        story.append(Paragraph("D. Medical Evidence & Traceable Citations", section_style))
+        sec_d = sec.get("section_d_medical_evidence", {})
+        guidelines = sec_d.get("retrieved_guidelines", [])
+        if guidelines:
+            ev_headers = [Paragraph("<b>Source / Guideline</b>", body_bold), Paragraph("<b>Publisher</b>", body_bold), Paragraph("<b>Relevance</b>", body_bold), Paragraph("<b>Evidence Excerpt</b>", body_bold)]
+            ev_rows = [ev_headers]
+            for g in guidelines[:3]:
+                ev_rows.append([
+                    Paragraph(f"<b>[{g.get('source_identifier')}]</b><br/>{g.get('document_title')}", body_style),
+                    Paragraph(str(g.get("publisher", "AHRQ / ACC")), body_style),
+                    Paragraph(f"{g.get('relevance_percent', 0.0):.1f}%", body_bold),
+                    Paragraph(str(g.get("passage_snippet", "")[:130] + "..."), body_style)
+                ])
+            t_d = Table(ev_rows, colWidths=[140, 100, 60, 240])
+            t_d.setStyle(TableStyle([
+                ('BACKGROUND', (0, 0), (-1, 0), colors.HexColor('#f1f5f9')),
+                ('GRID', (0, 0), (-1, -1), 0.5, colors.HexColor('#cbd5e1')),
+                ('PADDING', (0, 0), (-1, -1), 3),
+            ]))
+            story.append(t_d)
+        else:
+            story.append(Paragraph("<i>No indexed clinical guidelines retrieved for this case.</i>", body_style))
+        story.append(Spacer(1, 8))
+
+        # -------------------------------------------------------------
+        # Section E, F & G: Safety, Critic & Consensus Summary
+        # -------------------------------------------------------------
+        story.append(Paragraph("E, F, G. Safety Gate, Critic Audit & Multi-Agent Consensus", section_style))
+        sec_e = sec.get("section_e_safety_assessment", {})
+        sec_f = sec.get("section_f_critic_review", {})
+        sec_g = sec.get("section_g_multi_agent_consensus", {})
+
+        tri_rules = ", ".join([r.get("rule_name") for r in sec_e.get("triggered_rules", [])]) or "None (Standard bounds)"
+        con_status = sec_g.get("consensus_status", "UNANIMOUS")
+        crit_verdict = sec_f.get("critic_verdict", "APPROVED")
+
+        multi_rows = [
+            [Paragraph("<b>Deterministic Safety Floor:</b>", body_style), Paragraph(f"ESI Level {sec_e.get('final_safe_esi', report.esi_level)} (Under-triage detected: {sec_e.get('under_triage_detected', False)})", body_bold)],
+            [Paragraph("<b>Triggered Safety Rules:</b>", body_style), Paragraph(tri_rules, body_style)],
+            [Paragraph("<b>Critic Audit Verdict:</b>", body_style), Paragraph(f"{crit_verdict} — {sec_f.get('critic_explanation', '')}", body_style)],
+            [Paragraph("<b>Consensus Status:</b>", body_style), Paragraph(f"<b>{con_status}</b> (Requires Human Review: {sec_g.get('requires_human_review', False)})", body_bold)],
+            [Paragraph("<b>Consensus Explanation:</b>", body_style), Paragraph(str(sec_g.get("consensus_explanation", "")), body_style)]
+        ]
+        t_efg = Table(multi_rows, colWidths=[140, 400])
+        t_efg.setStyle(TableStyle([
+            ('BACKGROUND', (0, 0), (-1, -1), colors.HexColor('#f8fafc')),
+            ('GRID', (0, 0), (-1, -1), 0.5, colors.HexColor('#e2e8f0')),
+            ('PADDING', (0, 0), (-1, -1), 4),
+        ]))
+        story.append(t_efg)
+        story.append(Spacer(1, 8))
+
+        # -------------------------------------------------------------
+        # Section H: Clinician Review & Human-in-the-Loop Sign-off
+        # -------------------------------------------------------------
+        story.append(Paragraph("H. Clinician Human-in-the-Loop Sign-off", section_style))
+        sec_h = sec.get("section_h_human_review", {})
+        review_status = sec_h.get("review_status", report.review_status)
+        rev_rows = [
+            [
+                Paragraph("<b>Review Status:</b>", body_style), Paragraph(f"<b>{review_status}</b>", body_bold),
+                Paragraph("<b>Clinician Sign-off:</b>", body_style), Paragraph("YES (VERIFIED)" if sec_h.get("is_clinician_approved") else "PENDING", body_bold)
+            ],
+            [
+                Paragraph("<b>Reviewer Details:</b>", body_style), Paragraph(str(sec_h.get("reviewer_name") or "Pending Review"), body_style),
+                Paragraph("<b>Review Timestamp:</b>", body_style), Paragraph(str(sec_h.get("reviewed_at") or "Not yet signed"), body_style)
+            ],
+            [
+                Paragraph("<b>Clinician Notes / Override:</b>", body_style),
+                Paragraph(str(sec_h.get("clinical_notes") or "Pending clinician chart review."), body_style)
+            ]
+        ]
+        t_h = Table(rev_rows, colWidths=[130, 140, 130, 140])
+        t_h.setStyle(TableStyle([
+            ('BACKGROUND', (0, 0), (-1, -1), colors.HexColor('#eff6ff')),
+            ('GRID', (0, 0), (-1, -1), 0.5, colors.HexColor('#bfdbfe')),
+            ('PADDING', (0, 0), (-1, -1), 4),
+        ]))
+        story.append(t_h)
+        story.append(Spacer(1, 8))
+
+        # -------------------------------------------------------------
+        # Section I: Limitations & Legal Disclaimers
+        # -------------------------------------------------------------
+        story.append(Paragraph("I. Limitations, Uncertainty & Governance Disclaimer", section_style))
+        sec_i = sec.get("section_i_limitations_and_disclaimers", {})
+        story.append(Paragraph(str(sec_i.get("legal_clinical_disclaimer", report.disclaimer)), disclaimer_style))
+
+        # Build document
+        doc_pdf.build(story)
+        file_size = os.path.getsize(file_path)
+
+        rep = ExportedReport(
+            id=report_id,
+            user_id=user_id,
+            title=f"Clinical Triage Report — {case.case_number}",
+            report_type="CLINICAL_CASE_REPORT",
+            format="PDF",
+            file_path=file_path,
+            file_size=file_size,
+            filename=filename
+        )
+
+        if db:
+            db.add(rep)
+            db.commit()
+            db.refresh(rep)
+
+            audit = AuditEvent(
+                case_id=case.id,
+                event_type="CLINICAL_REPORT_EXPORTED_PDF",
+                actor="ReportAgent",
+                description=f"Exported 9-section clinical decision support PDF report '{filename}' ({file_size} bytes).",
+                event_data={"report_id": report_id, "case_id": case.id, "version": report.version}
+            )
+            db.add(audit)
+            db.commit()
+
+        return rep
+
+    def generate_clinical_case_docx_report(
+        self,
+        report: Any,
+        case: Any,
+        db: Optional[Session] = None,
+        user_id: Optional[str] = None
+    ) -> Dict[str, Any]:
+        """
+        Generates a DOCX clinical report if python-docx is available;
+        otherwise provides a structured notification and full text preview.
+        """
+        try:
+            import docx
+            from docx.shared import Inches, Pt, RGBColor
+            
+            report_id = str(uuid.uuid4())
+            filename = f"Clinical_Report_{case.case_number}_{datetime.now().strftime('%Y%m%d_%H%M%S')}_{report_id[:8]}.docx"
+            file_path = os.path.join(REPORTS_DIR, filename)
+
+            doc = docx.Document()
+            doc.add_heading(f"MediAgent Clinical Decision Support Report — {case.case_number}", 0)
+            doc.add_paragraph(f"Generated: {datetime.now(timezone.utc).isoformat()} | Report Version: {report.version}")
+            
+            sec = report.structured_sections or {}
+            for s_key, s_data in sec.items():
+                title = s_key.replace("_", " ").title()
+                doc.add_heading(title, level=1)
+                if isinstance(s_data, dict):
+                    for k, v in s_data.items():
+                        doc.add_paragraph(f"{k.replace('_', ' ').title()}: {v}")
+
+            doc.save(file_path)
+            file_size = os.path.getsize(file_path)
+
+            rep = ExportedReport(
+                id=report_id,
+                user_id=user_id,
+                title=f"Clinical Triage Report (DOCX) — {case.case_number}",
+                report_type="CLINICAL_CASE_REPORT",
+                format="DOCX",
+                file_path=file_path,
+                file_size=file_size,
+                filename=filename
+            )
+            if db:
+                db.add(rep)
+                db.commit()
+                db.refresh(rep)
+
+            return {
+                "status": "SUCCESS",
+                "format": "DOCX",
+                "filename": filename,
+                "file_path": file_path,
+                "file_size": file_size,
+                "report_id": report_id
+            }
+        except ImportError:
+            return {
+                "status": "NOT_SUPPORTED",
+                "format": "DOCX",
+                "message": (
+                    "DOCX export requires the 'python-docx' library, which is not pre-installed in the current environment. "
+                    "Use the fully supported PDF export or printable view instead."
+                )
+            }
+
     def generate_excel_report(
         self,
         document: Optional[ResearchDocument] = None,
@@ -515,5 +911,401 @@ class ReportExportService:
             db.commit()
 
         return rep
+
+    def generate_clinical_case_pdf_report(
+        self,
+        report: Any,
+        case: Any,
+        db: Optional[Session] = None,
+        user_id: Optional[str] = None
+    ) -> ExportedReport:
+        """
+        Generates a 9-section clinical decision support PDF report (Sections A-I)
+        using ReportLab with clean, professional clinical typography and tables.
+        """
+        report_id = str(uuid.uuid4())
+        filename = f"Clinical_Report_{case.case_number}_{datetime.now().strftime('%Y%m%d_%H%M%S')}_{report_id[:8]}.pdf"
+        file_path = os.path.join(REPORTS_DIR, filename)
+
+        doc_pdf = SimpleDocTemplate(
+            file_path,
+            pagesize=letter,
+            rightMargin=36,
+            leftMargin=36,
+            topMargin=36,
+            bottomMargin=36
+        )
+
+        styles = getSampleStyleSheet()
+
+        title_style = ParagraphStyle(
+            'ClinTitle',
+            parent=styles['Heading1'],
+            fontSize=18,
+            leading=22,
+            textColor=colors.HexColor('#0f172a'),
+            fontName='Helvetica-Bold',
+            spaceAfter=4
+        )
+        subtitle_style = ParagraphStyle(
+            'ClinSub',
+            parent=styles['Normal'],
+            fontSize=9,
+            leading=13,
+            textColor=colors.HexColor('#64748b'),
+            spaceAfter=12
+        )
+        section_style = ParagraphStyle(
+            'ClinSection',
+            parent=styles['Heading2'],
+            fontSize=11,
+            leading=15,
+            textColor=colors.HexColor('#0369a1'),
+            fontName='Helvetica-Bold',
+            spaceBefore=10,
+            spaceAfter=4,
+            keepWithNext=True
+        )
+        body_style = ParagraphStyle(
+            'ClinBody',
+            parent=styles['Normal'],
+            fontSize=8.5,
+            leading=12,
+            textColor=colors.HexColor('#334155')
+        )
+        body_bold = ParagraphStyle(
+            'ClinBodyBold',
+            parent=styles['Normal'],
+            fontSize=8.5,
+            leading=12,
+            fontName='Helvetica-Bold',
+            textColor=colors.HexColor('#0f172a')
+        )
+        alert_style = ParagraphStyle(
+            'ClinAlert',
+            parent=styles['Normal'],
+            fontSize=8,
+            leading=11,
+            textColor=colors.HexColor('#991b1b')
+        )
+        disclaimer_style = ParagraphStyle(
+            'ClinDisclaimer',
+            parent=styles['Normal'],
+            fontSize=7.5,
+            leading=10.5,
+            textColor=colors.HexColor('#475569'),
+            fontName='Helvetica-Oblique'
+        )
+
+        story = []
+
+        # Header Title
+        story.append(Paragraph(f"MediAgent Clinical Decision Support Report — {case.case_number}", title_style))
+        story.append(Paragraph(
+            f"<b>Generated:</b> {datetime.now(timezone.utc).strftime('%Y-%m-%d %H:%M:%S UTC')} | "
+            f"<b>Report Version:</b> {report.version} | <b>Encounter Type:</b> Emergency Triage | "
+            f"<b>Research Prototype:</b> MIMIC-IV-ED Supervised Architecture",
+            subtitle_style
+        ))
+
+        # Disclaimer Banner
+        banner_table = Table(
+            [[Paragraph(
+                "<b>RESEARCH DECISION-SUPPORT NOTICE:</b> This automated triage synthesis is for research and experimental "
+                "evaluation only. It does not provide medical diagnosis or autonomous disposition. Independent clinician verification is required.",
+                alert_style
+            )]],
+            colWidths=[540]
+        )
+        banner_table.setStyle(TableStyle([
+            ('BACKGROUND', (0, 0), (-1, -1), colors.HexColor('#fef2f2')),
+            ('BOX', (0, 0), (-1, -1), 1, colors.HexColor('#fca5a5')),
+            ('PADDING', (0, 0), (-1, -1), 6),
+        ]))
+        story.append(banner_table)
+        story.append(Spacer(1, 8))
+
+        sec = report.structured_sections or {}
+
+        # -------------------------------------------------------------
+        # Section A: Case Information
+        # -------------------------------------------------------------
+        story.append(Paragraph("A. Case & Demographic Information", section_style))
+        sec_a = sec.get("section_a_case_information", {})
+        case_info_data = [
+            [
+                Paragraph("<b>Case Reference:</b>", body_style),
+                Paragraph(str(sec_a.get("case_reference", case.case_number)), body_bold),
+                Paragraph("<b>Encounter Type:</b>", body_style),
+                Paragraph(str(sec_a.get("encounter_type", "ED Triage")), body_style),
+            ],
+            [
+                Paragraph("<b>Patient Age/Gender:</b>", body_style),
+                Paragraph(f"{sec_a.get('patient_age', 'N/A')} / {sec_a.get('patient_gender', 'N/A')}", body_style),
+                Paragraph("<b>Arrival Transport:</b>", body_style),
+                Paragraph(str(sec_a.get("arrival_transport", "Walk-in")), body_style),
+            ],
+            [
+                Paragraph("<b>Information Completeness:</b>", body_style),
+                Paragraph(str(sec_a.get("information_completeness", "COMPLETE")), body_bold),
+                Paragraph("<b>Data Source:</b>", body_style),
+                Paragraph(str(sec_a.get("data_source", "MIMIC-IV-ED Demo v2.2")), body_style),
+            ]
+        ]
+        t_a = Table(case_info_data, colWidths=[120, 150, 120, 150])
+        t_a.setStyle(TableStyle([
+            ('BACKGROUND', (0, 0), (-1, -1), colors.HexColor('#f8fafc')),
+            ('GRID', (0, 0), (-1, -1), 0.5, colors.HexColor('#e2e8f0')),
+            ('PADDING', (0, 0), (-1, -1), 4),
+        ]))
+        story.append(t_a)
+        story.append(Spacer(1, 8))
+
+        # -------------------------------------------------------------
+        # Section B: Clinical Summary
+        # -------------------------------------------------------------
+        story.append(Paragraph("B. Clinical Summary & Observations", section_style))
+        sec_b = sec.get("section_b_clinical_summary", {})
+        summary_rows = [
+            [Paragraph("<b>Chief Complaint:</b>", body_style), Paragraph(str(sec_b.get("chief_complaint", case.chief_complaint)), body_bold)],
+            [Paragraph("<b>Reported Symptoms:</b>", body_style), Paragraph(str(sec_b.get("patient_reported_symptoms", case.symptoms)), body_style)],
+            [Paragraph("<b>Vital Signs:</b>", body_style), Paragraph(str(sec_b.get("available_vital_signs", report.vitals_summary)), body_style)],
+            [Paragraph("<b>Medical History & Meds:</b>", body_style), Paragraph(f"History: {sec_b.get('medical_history', 'N/A')} | Meds: {sec_b.get('medications', 'N/A')}", body_style)],
+            [Paragraph("<b>Information Gaps:</b>", body_style), Paragraph(", ".join(sec_b.get("missing_or_uncertain_information", [])) or "None identified", body_style)]
+        ]
+        t_b = Table(summary_rows, colWidths=[130, 410])
+        t_b.setStyle(TableStyle([
+            ('BACKGROUND', (0, 0), (-1, -1), colors.HexColor('#ffffff')),
+            ('GRID', (0, 0), (-1, -1), 0.5, colors.HexColor('#e2e8f0')),
+            ('PADDING', (0, 0), (-1, -1), 4),
+        ]))
+        story.append(t_b)
+        story.append(Spacer(1, 8))
+
+        # -------------------------------------------------------------
+        # Section C: Machine Learning Model Assessment
+        # -------------------------------------------------------------
+        story.append(Paragraph("C. Machine Learning Model Assessment (XGBoost)", section_style))
+        sec_c = sec.get("section_c_ml_assessment", {})
+        if sec_c.get("model_status") == "AVAILABLE":
+            high_prob_pct = f"{sec_c.get('high_acuity_probability', 0.0)*100:.1f}%"
+            std_prob_pct = f"{sec_c.get('standard_acuity_probability', 0.0)*100:.1f}%"
+            hemo = sec_c.get("derived_hemodynamics") or {}
+            ml_rows = [
+                [
+                    Paragraph("<b>Model Name:</b>", body_style), Paragraph(f"{sec_c.get('model_name')} v{sec_c.get('model_version')}", body_style),
+                    Paragraph("<b>Predicted Category:</b>", body_style), Paragraph(str(sec_c.get("predicted_acuity_category")), body_bold)
+                ],
+                [
+                    Paragraph("<b>High-Acuity Probability:</b>", body_style), Paragraph(high_prob_pct, body_bold),
+                    Paragraph("<b>Standard-Acuity Probability:</b>", body_style), Paragraph(std_prob_pct, body_style)
+                ],
+                [
+                    Paragraph("<b>Shock Index:</b>", body_style), Paragraph(str(hemo.get("shock_index") or "N/A"), body_style),
+                    Paragraph("<b>Mean Arterial Pressure:</b>", body_style), Paragraph(f"{hemo.get('mean_arterial_pressure') or 'N/A'} mmHg", body_style)
+                ]
+            ]
+        else:
+            ml_rows = [
+                [Paragraph("<b>Model Status:</b>", body_style), Paragraph(f"UNAVAILABLE ({sec_c.get('error', 'Fallback to rules')})", body_style)]
+            ]
+        t_c = Table(ml_rows, colWidths=[130, 140, 130, 140] if sec_c.get("model_status") == "AVAILABLE" else [130, 410])
+        t_c.setStyle(TableStyle([
+            ('BACKGROUND', (0, 0), (-1, -1), colors.HexColor('#f0fdf4')),
+            ('GRID', (0, 0), (-1, -1), 0.5, colors.HexColor('#bbf7d0')),
+            ('PADDING', (0, 0), (-1, -1), 4),
+        ]))
+        story.append(t_c)
+        story.append(Spacer(1, 8))
+
+        # -------------------------------------------------------------
+        # Section D: Medical Evidence (RAG)
+        # -------------------------------------------------------------
+        story.append(Paragraph("D. Medical Evidence & Traceable Citations", section_style))
+        sec_d = sec.get("section_d_medical_evidence", {})
+        guidelines = sec_d.get("retrieved_guidelines", [])
+        if guidelines:
+            ev_headers = [Paragraph("<b>Source / Guideline</b>", body_bold), Paragraph("<b>Publisher</b>", body_bold), Paragraph("<b>Relevance</b>", body_bold), Paragraph("<b>Evidence Excerpt</b>", body_bold)]
+            ev_rows = [ev_headers]
+            for g in guidelines[:3]:
+                ev_rows.append([
+                    Paragraph(f"<b>[{g.get('source_identifier')}]</b><br/>{g.get('document_title')}", body_style),
+                    Paragraph(str(g.get("publisher", "AHRQ / ACC")), body_style),
+                    Paragraph(f"{g.get('relevance_percent', 0.0):.1f}%", body_bold),
+                    Paragraph(str(g.get("passage_snippet", "")[:130] + "..."), body_style)
+                ])
+            t_d = Table(ev_rows, colWidths=[140, 100, 60, 240])
+            t_d.setStyle(TableStyle([
+                ('BACKGROUND', (0, 0), (-1, 0), colors.HexColor('#f1f5f9')),
+                ('GRID', (0, 0), (-1, -1), 0.5, colors.HexColor('#cbd5e1')),
+                ('PADDING', (0, 0), (-1, -1), 3),
+            ]))
+            story.append(t_d)
+        else:
+            story.append(Paragraph("<i>No indexed clinical guidelines retrieved for this case.</i>", body_style))
+        story.append(Spacer(1, 8))
+
+        # -------------------------------------------------------------
+        # Section E, F & G: Safety, Critic & Consensus Summary
+        # -------------------------------------------------------------
+        story.append(Paragraph("E, F, G. Safety Gate, Critic Audit & Multi-Agent Consensus", section_style))
+        sec_e = sec.get("section_e_safety_assessment", {})
+        sec_f = sec.get("section_f_critic_review", {})
+        sec_g = sec.get("section_g_multi_agent_consensus", {})
+
+        tri_rules = ", ".join([r.get("rule_name") for r in sec_e.get("triggered_rules", [])]) or "None (Standard bounds)"
+        con_status = sec_g.get("consensus_status", "UNANIMOUS")
+        crit_verdict = sec_f.get("critic_verdict", "APPROVED")
+
+        multi_rows = [
+            [Paragraph("<b>Deterministic Safety Floor:</b>", body_style), Paragraph(f"ESI Level {sec_e.get('final_safe_esi', report.esi_level)} (Under-triage detected: {sec_e.get('under_triage_detected', False)})", body_bold)],
+            [Paragraph("<b>Triggered Safety Rules:</b>", body_style), Paragraph(tri_rules, body_style)],
+            [Paragraph("<b>Critic Audit Verdict:</b>", body_style), Paragraph(f"{crit_verdict} — {sec_f.get('critic_explanation', '')}", body_style)],
+            [Paragraph("<b>Consensus Status:</b>", body_style), Paragraph(f"<b>{con_status}</b> (Requires Human Review: {sec_g.get('requires_human_review', False)})", body_bold)],
+            [Paragraph("<b>Consensus Explanation:</b>", body_style), Paragraph(str(sec_g.get("consensus_explanation", "")), body_style)]
+        ]
+        t_efg = Table(multi_rows, colWidths=[140, 400])
+        t_efg.setStyle(TableStyle([
+            ('BACKGROUND', (0, 0), (-1, -1), colors.HexColor('#f8fafc')),
+            ('GRID', (0, 0), (-1, -1), 0.5, colors.HexColor('#e2e8f0')),
+            ('PADDING', (0, 0), (-1, -1), 4),
+        ]))
+        story.append(t_efg)
+        story.append(Spacer(1, 8))
+
+        # -------------------------------------------------------------
+        # Section H: Clinician Review & Human-in-the-Loop Sign-off
+        # -------------------------------------------------------------
+        story.append(Paragraph("H. Clinician Human-in-the-Loop Sign-off", section_style))
+        sec_h = sec.get("section_h_human_review", {})
+        review_status = sec_h.get("review_status", report.review_status)
+        rev_rows = [
+            [
+                Paragraph("<b>Review Status:</b>", body_style), Paragraph(f"<b>{review_status}</b>", body_bold),
+                Paragraph("<b>Clinician Sign-off:</b>", body_style), Paragraph("YES (VERIFIED)" if sec_h.get("is_clinician_approved") else "PENDING", body_bold)
+            ],
+            [
+                Paragraph("<b>Reviewer Details:</b>", body_style), Paragraph(str(sec_h.get("reviewer_name") or "Pending Review"), body_style),
+                Paragraph("<b>Review Timestamp:</b>", body_style), Paragraph(str(sec_h.get("reviewed_at") or "Not yet signed"), body_style)
+            ],
+            [
+                Paragraph("<b>Clinician Notes / Override:</b>", body_style),
+                Paragraph(str(sec_h.get("clinical_notes") or "Pending clinician chart review."), body_style)
+            ]
+        ]
+        t_h = Table(rev_rows, colWidths=[130, 140, 130, 140])
+        t_h.setStyle(TableStyle([
+            ('BACKGROUND', (0, 0), (-1, -1), colors.HexColor('#eff6ff')),
+            ('GRID', (0, 0), (-1, -1), 0.5, colors.HexColor('#bfdbfe')),
+            ('PADDING', (0, 0), (-1, -1), 4),
+        ]))
+        story.append(t_h)
+        story.append(Spacer(1, 8))
+
+        # -------------------------------------------------------------
+        # Section I: Limitations & Legal Disclaimers
+        # -------------------------------------------------------------
+        story.append(Paragraph("I. Limitations, Uncertainty & Governance Disclaimer", section_style))
+        sec_i = sec.get("section_i_limitations_and_disclaimers", {})
+        story.append(Paragraph(str(sec_i.get("legal_clinical_disclaimer", report.disclaimer)), disclaimer_style))
+
+        # Build document
+        doc_pdf.build(story)
+        file_size = os.path.getsize(file_path)
+
+        rep = ExportedReport(
+            id=report_id,
+            user_id=user_id,
+            title=f"Clinical Triage Report — {case.case_number}",
+            report_type="CLINICAL_CASE_REPORT",
+            format="PDF",
+            file_path=file_path,
+            file_size=file_size,
+            filename=filename
+        )
+
+        if db:
+            db.add(rep)
+            db.commit()
+            db.refresh(rep)
+
+            audit = AuditEvent(
+                case_id=case.id,
+                event_type="CLINICAL_REPORT_EXPORTED_PDF",
+                actor="ReportAgent",
+                description=f"Exported 9-section clinical decision support PDF report '{filename}' ({file_size} bytes).",
+                event_data={"report_id": report_id, "case_id": case.id, "version": report.version}
+            )
+            db.add(audit)
+            db.commit()
+
+        return rep
+
+    def generate_clinical_case_docx_report(
+        self,
+        report: Any,
+        case: Any,
+        db: Optional[Session] = None,
+        user_id: Optional[str] = None
+    ) -> Dict[str, Any]:
+        """
+        Generates a DOCX clinical report if python-docx is available;
+        otherwise provides a structured notification and full text preview.
+        """
+        try:
+            import docx
+            from docx.shared import Inches, Pt, RGBColor
+            
+            report_id = str(uuid.uuid4())
+            filename = f"Clinical_Report_{case.case_number}_{datetime.now().strftime('%Y%m%d_%H%M%S')}_{report_id[:8]}.docx"
+            file_path = os.path.join(REPORTS_DIR, filename)
+
+            doc = docx.Document()
+            doc.add_heading(f"MediAgent Clinical Decision Support Report — {case.case_number}", 0)
+            doc.add_paragraph(f"Generated: {datetime.now(timezone.utc).isoformat()} | Report Version: {report.version}")
+            
+            sec = report.structured_sections or {}
+            for s_key, s_data in sec.items():
+                title = s_key.replace("_", " ").title()
+                doc.add_heading(title, level=1)
+                if isinstance(s_data, dict):
+                    for k, v in s_data.items():
+                        doc.add_paragraph(f"{k.replace('_', ' ').title()}: {v}")
+
+            doc.save(file_path)
+            file_size = os.path.getsize(file_path)
+
+            rep = ExportedReport(
+                id=report_id,
+                user_id=user_id,
+                title=f"Clinical Triage Report (DOCX) — {case.case_number}",
+                report_type="CLINICAL_CASE_REPORT",
+                format="DOCX",
+                file_path=file_path,
+                file_size=file_size,
+                filename=filename
+            )
+            if db:
+                db.add(rep)
+                db.commit()
+                db.refresh(rep)
+
+            return {
+                "status": "SUCCESS",
+                "format": "DOCX",
+                "filename": filename,
+                "file_path": file_path,
+                "file_size": file_size,
+                "report_id": report_id
+            }
+        except ImportError:
+            return {
+                "status": "NOT_SUPPORTED",
+                "format": "DOCX",
+                "message": (
+                    "DOCX export requires the 'python-docx' library, which is not pre-installed in the current environment. "
+                    "Use the fully supported PDF export or printable view instead."
+                )
+            }
 
 report_export_service = ReportExportService()

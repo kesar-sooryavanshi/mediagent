@@ -1,0 +1,170 @@
+[
+  {
+    "stay_id": 34992024,
+    "feature": "temperature",
+    "raw_value": 36.5,
+    "action": "Converted Celsius to Fahrenheit",
+    "cleaned_value": 97.7,
+    "clinical_rationale": "Entry < 50.0 is Celsius (e.g. 36.5C = 97.7F)."
+  },
+  {
+    "stay_id": 37298974,
+    "feature": "dbp",
+    "raw_value": 879.0,
+    "action": "Set to NaN (Physiologically impossible DBP)",
+    "cleaned_value": NaN,
+    "clinical_rationale": "DBP of 879.0 mmHg exceeds plausible human physiological limits."
+  },
+  {
+    "stay_id": 34820898,
+    "feature": "pain",
+    "raw_value": "UA",
+    "action": "Flagged pain_unable_to_assess = 1, pain_numeric = NaN",
+    "cleaned_value": "unable_to_assess",
+    "clinical_rationale": "Patient in critical distress or intubated, unable to verbally rate pain."
+  },
+  {
+    "stay_id": 35758326,
+    "feature": "pain",
+    "raw_value": "13",
+    "action": "Capped out-of-bounds pain score to 10.0",
+    "cleaned_value": 10.0,
+    "clinical_rationale": "Pain score 13.0 exceeds 0-10 standard clinical scale; capped to max 10.0."
+  },
+  {
+    "stay_id": 33335871,
+    "feature": "pain",
+    "raw_value": "UA",
+    "action": "Flagged pain_unable_to_assess = 1, pain_numeric = NaN",
+    "cleaned_value": "unable_to_assess",
+    "clinical_rationale": "Patient in critical distress or intubated, unable to verbally rate pain."
+  },
+  {
+    "stay_id": 39399961,
+    "feature": "pain",
+    "raw_value": "13",
+    "action": "Capped out-of-bounds pain score to 10.0",
+    "cleaned_value": 10.0,
+    "clinical_rationale": "Pain score 13.0 exceeds 0-10 standard clinical scale; capped to max 10.0."
+  },
+  {
+    "stay_id": 38233644,
+    "feature": "pain",
+    "raw_value": "13",
+    "action": "Capped out-of-bounds pain score to 10.0",
+    "cleaned_value": 10.0,
+    "clinical_rationale": "Pain score 13.0 exceeds 0-10 standard clinical scale; capped to max 10.0."
+  },
+  {
+    "stay_id": 38890884,
+    "feature": "pain",
+    "raw_value": "13",
+    "action": "Capped out-of-bounds pain score to 10.0",
+    "cleaned_value": 10.0,
+    "clinical_rationale": "Pain score 13.0 exceeds 0-10 standard clinical scale; capped to max 10.0."
+  },
+  {
+    "stay_id": 32259566,
+    "feature": "pain",
+    "raw_value": "o",
+    "action": "Mapped typo 'o' to numeric 0.0",
+    "cleaned_value": 0.0,
+    "clinical_rationale": "Typographical entry of letter 'o' for numeric 0."
+  },
+  {
+    "stay_id": 33065303,
+    "feature": "pain",
+    "raw_value": "unable",
+    "action": "Flagged pain_unable_to_assess = 1, pain_numeric = NaN",
+    "cleaned_value": "unable_to_assess",
+    "clinical_rationale": "Patient in critical distress or intubated, unable to verbally rate pain."
+  },
+  {
+    "stay_id": 36976997,
+    "feature": "pain",
+    "raw_value": "13",
+    "action": "Capped out-of-bounds pain score to 10.0",
+    "cleaned_value": 10.0,
+    "clinical_rationale": "Pain score 13.0 exceeds 0-10 standard clinical scale; capped to max 10.0."
+  },
+  {
+    "stay_id": 32272346,
+    "feature": "pain",
+    "raw_value": "uta",
+    "action": "Flagged pain_unable_to_assess = 1, pain_numeric = NaN",
+    "cleaned_value": "unable_to_assess",
+    "clinical_rationale": "Patient in critical distress or intubated, unable to verbally rate pain."
+  },
+  {
+    "stay_id": 32822973,
+    "feature": "pain",
+    "raw_value": "unable",
+    "action": "Flagged pain_unable_to_assess = 1, pain_numeric = NaN",
+    "cleaned_value": "unable_to_assess",
+    "clinical_rationale": "Patient in critical distress or intubated, unable to verbally rate pain."
+  },
+  {
+    "stay_id": 30272878,
+    "feature": "pain",
+    "raw_value": "Critical",
+    "action": "Flagged pain_unable_to_assess = 1, pain_numeric = NaN",
+    "cleaned_value": "unable_to_assess",
+    "clinical_rationale": "Patient in critical distress or intubated, unable to verbally rate pain."
+  },
+  {
+    "stay_id": 34391979,
+    "feature": "pain",
+    "raw_value": "ett",
+    "action": "Flagged pain_unable_to_assess = 1, pain_numeric = NaN",
+    "cleaned_value": "unable_to_assess",
+    "clinical_rationale": "Patient in critical distress or intubated, unable to verbally rate pain."
+  },
+  {
+    "stay_id": 37036523,
+    "feature": "pain",
+    "raw_value": "13",
+    "action": "Capped out-of-bounds pain score to 10.0",
+    "cleaned_value": 10.0,
+    "clinical_rationale": "Pain score 13.0 exceeds 0-10 standard clinical scale; capped to max 10.0."
+  },
+  {
+    "stay_id": 31660580,
+    "feature": "pain",
+    "raw_value": "Critical",
+    "action": "Flagged pain_unable_to_assess = 1, pain_numeric = NaN",
+    "cleaned_value": "unable_to_assess",
+    "clinical_rationale": "Patient in critical distress or intubated, unable to verbally rate pain."
+  },
+  {
+    "stay_id": 39297781,
+    "feature": "pain",
+    "raw_value": "UA",
+    "action": "Flagged pain_unable_to_assess = 1, pain_numeric = NaN",
+    "cleaned_value": "unable_to_assess",
+    "clinical_rationale": "Patient in critical distress or intubated, unable to verbally rate pain."
+  },
+  {
+    "stay_id": 39738665,
+    "feature": "pain",
+    "raw_value": "unable",
+    "action": "Flagged pain_unable_to_assess = 1, pain_numeric = NaN",
+    "cleaned_value": "unable_to_assess",
+    "clinical_rationale": "Patient in critical distress or intubated, unable to verbally rate pain."
+  },
+  {
+    "stay_id": 34205403,
+    "feature": "pain",
+    "raw_value": "unable",
+    "action": "Flagged pain_unable_to_assess = 1, pain_numeric = NaN",
+    "cleaned_value": "unable_to_assess",
+    "clinical_rationale": "Patient in critical distress or intubated, unable to verbally rate pain."
+  },
+  {
+    "stay_id": 31579293,
+    "feature": "pain",
+    "raw_value": "13",
+    "action": "Capped out-of-bounds pain score to 10.0",
+    "cleaned_value": 10.0,
+    "clinical_rationale": "Pain score 13.0 exceeds 0-10 standard clinical scale; capped to max 10.0."
+  }
+]

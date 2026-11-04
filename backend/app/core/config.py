@@ -25,5 +25,8 @@ class Settings(BaseModel):
     
     ENABLE_DEMO_DATA: bool = False
     REQUIRE_CLINICIAN_REVIEW: bool = os.getenv("REQUIRE_CLINICIAN_REVIEW", "true").lower() == "true"
+    
+    ML_SERVICE_URL: str = os.getenv("ML_SERVICE_URL", "http://127.0.0.1:8001")
+    ML_SERVICE_TIMEOUT_SECONDS: float = float(os.getenv("ML_SERVICE_TIMEOUT_SECONDS", "3.0"))
 
 settings = Settings()

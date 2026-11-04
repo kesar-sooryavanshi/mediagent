@@ -9,6 +9,7 @@ from app.agents.safety_agent import SafetyAgent
 from app.agents.evidence_agent import EvidenceAgent
 from app.agents.critic_agent import CriticAgent
 from app.agents.report_agent import ReportAgent
+from app.workflows.consensus_engine import MultiAgentConsensusEngine
 
 from app.models.domain import Case, AgentExecution, Report, AuditEvent
 from app.retrieval.vector_store import vector_store
@@ -89,7 +90,12 @@ class MultiAgentOrchestrator:
 
         # STEP 4: Agent C — Safety & Red-Flag Gate
         proposed_esi = triage_output.get("recommended_esi", 3)
-        res_c = self.agent_c.run(case_dict, proposed_esi)
+        res_c = self.agent_c.run(
+            case_dict,
+            proposed_esi,
+            evidence_items=evidence_items,
+            evidence_status=res_d["output_payload"].get("retrieval_status", "SUFFICIENT")
+        )
         self._record_execution(db, case.id, res_c)
         execution_logs.append(res_c)
         safety_output = res_c["output_payload"]
@@ -102,7 +108,6 @@ class MultiAgentOrchestrator:
         if safety_output.get("requires_escalation"):
             case.priority = "HIGH" if final_esi == 2 else ("EMERGENCY" if final_esi == 1 else "MEDIUM")
             if final_esi == 1:
-                case.status = "ESCALATED"
                 audit_esc = AuditEvent(
                     case_id=case.id,
                     event_type="SAFETY_GATE_ESCALATION",
@@ -115,16 +120,77 @@ class MultiAgentOrchestrator:
         db.commit()
 
         # STEP 5: Agent E — Critic & Verification
-        res_e = self.agent_e.run(case_dict, triage_output, safety_output, evidence_items)
+        ml_prediction = triage_output.get("ml_model_prediction")
+        res_e = self.agent_e.run(
+            case_dict,
+            triage_output,
+            safety_output,
+            evidence_items,
+            ml_prediction=ml_prediction
+        )
         self._record_execution(db, case.id, res_e)
         execution_logs.append(res_e)
         critic_output = res_e["output_payload"]
 
+        # STEP 5.5: Multi-Agent Consensus Evaluation
+        consensus_result = MultiAgentConsensusEngine.evaluate(
+            case_id=case.id,
+            case_number=case.case_number,
+            intake_output=intake_output,
+            evidence_output=res_d["output_payload"],
+            triage_output=triage_output,
+            safety_output=safety_output,
+            critic_output=critic_output,
+            ml_prediction=ml_prediction
+        )
+
+        # Audit Event: Consensus Evaluated
+        audit_consensus = AuditEvent(
+            case_id=case.id,
+            event_type="CONSENSUS_EVALUATED",
+            actor="MultiAgentConsensusEngine",
+            description=(
+                f"Consensus status: {consensus_result['consensus_status']} "
+                f"(ESI {consensus_result['final_recommended_esi']}, "
+                f"Requires Human Review: {consensus_result['requires_human_review']})."
+            ),
+            event_data=consensus_result
+        )
+        db.add(audit_consensus)
+
+        # Update case status based on consensus hierarchy
+        if consensus_result["consensus_status"] == "INSUFFICIENT_DATA":
+            case.status = "INSUFFICIENT_INFORMATION"
+        elif consensus_result["requires_human_review"]:
+            case.status = "REQUIRES_HUMAN_REVIEW"
+        else:
+            case.status = "PENDING_REVIEW"
+
+        db.commit()
+
         # STEP 6: Agent F — Clinical Report Generation
-        res_f = self.agent_f.run(case_dict, intake_output, triage_output, safety_output, critic_output, evidence_items)
+        res_f = self.agent_f.run(
+            case_dict,
+            intake_output,
+            triage_output,
+            safety_output,
+            critic_output,
+            evidence_items,
+            consensus_result=consensus_result
+        )
         self._record_execution(db, case.id, res_f)
         execution_logs.append(res_f)
         report_output = res_f["output_payload"]
+
+        # Attach consensus data to report safety findings
+        report_safety = report_output.get("safety_findings") or []
+        if isinstance(report_safety, list):
+            report_safety.append({
+                "consensus_status": consensus_result["consensus_status"],
+                "explanation": consensus_result["explanation"],
+                "requires_human_review": consensus_result["requires_human_review"],
+                "escalation_reasons": consensus_result["escalation_reasons"]
+            })
 
         # Create or Update Report in DB
         existing_report = db.query(Report).filter(Report.case_id == case.id).order_by(Report.version.desc()).first()
@@ -142,15 +208,13 @@ class MultiAgentOrchestrator:
             esi_level=final_esi,
             rationale=report_output["rationale"],
             evidence_citations=report_output["evidence_citations"],
-            safety_findings=report_output["safety_findings"],
+            safety_findings=report_safety,
             verification_status=report_output["verification_status"],
-            review_status="AWAITING_REVIEW"
+            review_status="REQUIRES_HUMAN_REVIEW" if consensus_result["requires_human_review"] else "PENDING_REVIEW",
+            structured_sections=report_output.get("structured_sections")
         )
         db.add(report)
-
-        # Update case status
-        if case.status != "ESCALATED":
-            case.status = "AWAITING_REVIEW"
+        db.commit()
 
         # Audit Event: Report Drafted
         audit_report = AuditEvent(
@@ -169,6 +233,7 @@ class MultiAgentOrchestrator:
             "esi_level": final_esi,
             "report_id": report.id,
             "verification_status": report.verification_status,
+            "consensus_result": consensus_result,
             "execution_logs": execution_logs
         }
 

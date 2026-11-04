@@ -97,6 +97,33 @@ class EvidenceChunk(Base):
     chunk_metadata = Column(JSON, nullable=True)
     created_at = Column(DateTime, default=lambda: datetime.now(timezone.utc))
 
+class KnowledgeDocument(Base):
+    """Tracks documents uploaded to the RAG knowledge base (Phase 6)."""
+    __tablename__ = "knowledge_documents"
+
+    id = Column(String, primary_key=True, default=generate_uuid)
+    filename = Column(String, nullable=False)
+    document_title = Column(String, nullable=False)
+    publisher = Column(String, nullable=True)
+    publication_date = Column(String, nullable=True)   # YYYY-MM-DD or YYYY
+    source_url = Column(String, nullable=True)
+    document_type = Column(String, default="UPLOADED")  # UPLOADED, CLINICAL_GUIDELINE, WHO_GUIDELINE, etc.
+    file_type = Column(String, default="pdf")          # pdf, txt
+    file_size = Column(Integer, default=0)
+    page_count = Column(Integer, default=0)
+    total_words = Column(Integer, default=0)
+    total_chunks = Column(Integer, default=0)
+    chunk_size = Column(Integer, default=400)
+    overlap = Column(Integer, default=80)
+    source_identifier = Column(String, nullable=True, index=True)
+    content_hash = Column(String, nullable=True)
+    ingest_status = Column(String, default="PROCESSED")  # PROCESSING, PROCESSED, ERROR
+    ingest_error = Column(Text, nullable=True)
+    ingest_metadata = Column(JSON, nullable=True)        # heuristics + misc
+    uploaded_by = Column(String, nullable=True)          # user ID or "system"
+    created_at = Column(DateTime, default=lambda: datetime.now(timezone.utc))
+
+
 class Report(Base):
     __tablename__ = "reports"
 
@@ -119,6 +146,7 @@ class Report(Base):
     
     verification_status = Column(String, default="VERIFIED") # VERIFIED, PARTIALLY_SUPPORTED, UNVERIFIED, CONTRADICTED
     review_status = Column(String, default="DRAFT", index=True) # DRAFT, AWAITING_REVIEW, APPROVED, REJECTED, OVERRIDDEN
+    structured_sections = Column(JSON, nullable=True) # Phase 8 structured sections A-I
     
     disclaimer = Column(String, default="CLINICAL DECISION SUPPORT SYSTEM — LICENSED CLINICIAN VERIFICATION & SIGN-OFF REQUIRED")
     

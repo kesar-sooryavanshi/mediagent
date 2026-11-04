@@ -1,0 +1,8 @@
+Acuity Level,Clinical Definition,Encounter Count,Cohort Proportion (%),Binary Target Assignment
+ESI Level 1,Immediate life-saving resuscitation required; unstable physiology,18,8.70%,Class 1 (High Acuity)
+ESI Level 2,"Emergent / High Risk; severe pain, altered sensorium, or acute distress",97,46.86%,Class 1 (High Acuity)
+ESI Level 3,Urgent; stable vital signs but requires 2+ diagnostic/therapeutic resources,90,43.48%,Class 0 (Standard Acuity)
+ESI Level 4,"Semi-Urgent; stable vitals, single diagnostic/therapeutic resource expected",2,0.97%,Class 0 (Standard Acuity)
+ESI Level 5,Non-Urgent; no clinical resources required (prescription refill/suture removal),0,0.00%,Class 0 (Standard Acuity) [ABSENT]
+Binary Class 1 Total,High Acuity (ESI 1 + ESI 2) - Priority Medical Evaluation,115,55.56%,Positive Class (Target = 1)
+Binary Class 0 Total,Standard / Lower Acuity (ESI 3 + ESI 4) - Standard Queue,92,44.44%,Negative Class (Target = 0)

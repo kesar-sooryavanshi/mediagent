@@ -1,11 +1,11 @@
 import React, { useEffect, useState } from 'react';
 import { BookOpen, Search, Calendar, Award, Database } from 'lucide-react';
 import { api } from '../services/api';
-import type { EvidenceChunk } from '../types';
+import type { EvidenceItem } from '../types';
 
 export const EvidencePage: React.FC = () => {
   const [query, setQuery] = useState('triage ESI high risk chest pain hypoxia sepsis');
-  const [results, setResults] = useState<EvidenceChunk[]>([]);
+  const [results, setResults] = useState<EvidenceItem[]>([]);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -87,7 +87,7 @@ export const EvidencePage: React.FC = () => {
           </div>
         ) : (
           results.map((chunk) => (
-            <div key={chunk.id} className="gh-card p-5 space-y-3 flex flex-col justify-between">
+            <div key={chunk.chunk_id} className="gh-card p-5 space-y-3 flex flex-col justify-between">
               <div className="space-y-3">
                 <div className="flex items-start justify-between gap-3 border-b border-slate-100 pb-2.5">
                   <div>
@@ -100,15 +100,15 @@ export const EvidencePage: React.FC = () => {
                     )}
                   </div>
 
-                  {chunk.score !== undefined && (
+                  {chunk.relevance_percent !== undefined && (
                     <span className="text-[10px] font-mono px-2 py-0.5 rounded bg-sky-50 text-sky-700 border border-sky-200 shrink-0 font-medium">
-                      Relevance: {Math.round(chunk.score * 100)}%
+                      Relevance: {chunk.relevance_percent}%
                     </span>
                   )}
                 </div>
 
                 <p className="text-xs text-slate-700 leading-relaxed bg-slate-50 p-3 rounded-lg border border-slate-100 font-mono text-[11px]">
-                  "{chunk.content}"
+                  "{chunk.snippet}"
                 </p>
               </div>
 

@@ -1,0 +1,4 @@
+Model Name,True Positives (TP),False Positives (FP),False Negatives (FN),True Negatives (TN),Under-Triage Rate (%),Over-Triage Rate (%),Clinical Assessment
+Logistic Regression (L2),12,5,10,13,45.45% (10/22),27.78% (5/18),High under-triage hazard: misses 10 of 22 critical patients
+Random Forest (100 Trees),10,8,12,10,54.55% (12/22),44.44% (8/18),Poor generalization: misses over half of emergent presentations
+XGBoost (Deployed Screening),17,12,5,6,22.73% (5/22),66.67% (12/18),Minimizes missed life threats (captures 17/22); requires human gating

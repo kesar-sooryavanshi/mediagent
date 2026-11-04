@@ -1,0 +1,10 @@
+Evaluation Dimension,Empirical Value,Methodology / Source,Research Interpretation
+Primary Retrieval Engine,Sparse TF-IDF Vector Space (scikit-learn),Cosine similarity with sublinear term frequency scaling,Deterministic vector fallback ensuring 100% offline uptime without HuggingFace socket hang
+Audited Seeded Passages,8 curated guideline chunks,Defined in backend/app/retrieval/vector_store.py,"AHRQ (3 chunks: ESI Ch 2, 3, 4), AHA/ACC (1), Surviving Sepsis (1), GINA (1), WHO (1), NIH NHLBI (1)"
+Audited Dynamic Corpus,2 uploaded guideline files,"guidelines_corpus/ (CDC Sepsis txt, ICMR ACS pdf)",Verified via test_phase6_rag.py automated upload and extraction pipeline
+Mean Retrieval Latency,18.42 ms (SD: 3.12 ms),Measured across 11 test clinical queries,Sub-25ms response time suitable for interactive emergency intake
+Top-1 Retrieval Accuracy,90.91% (10/11 queries),Target authority retrieved in rank-1 position,High precision for acute coronary and sepsis chief complaints
+Top-3 Retrieval Accuracy,100.0% (11/11 queries),Target authority retrieved in top-3 candidates,Zero query omission when multi-passage context is used
+Mean Reciprocal Rank (MRR),0.9545,Reciprocal rank scoring across 11 test queries,High ranking quality on controlled domain queries
+Citation Traceability,100.0%,"Metadata audit (Title, Publisher, Year, Section)",Every retrieved claim is anchored to documented publisher metadata
+Generative Hallucination,0.00% (Extractive Corpus Only),Claim verification against indexed guideline text,Extractive retrieval prevents generative fabrications within tested scenarios

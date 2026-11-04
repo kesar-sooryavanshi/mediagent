@@ -1,116 +1,231 @@
-from typing import Dict, Any, List
+from typing import Dict, Any, List, Optional
 from app.agents.base import BaseAgent
 
 class SafetyAgent(BaseAgent):
     """
-    Agent C — Safety and Red-Flag Agent
-    Deterministic safety rules that operate independently of LLM outputs.
-    Evaluates acute emergency indicators, conservative escalation, and safety gates.
+    Agent C — Safety and Red-Flag Guardrail Agent (Phase 7 Enhanced)
+
+    Responsibilities:
+      1. Identify emergency warning signs in available clinical information.
+      2. Detect missing or contradictory clinical information.
+      3. Verify medical evidence sufficiency and relevance.
+      4. Detect uncertainty and flag unsupported claims.
+      5. Enforce deterministic under-triage blockers (mandatory ESI ceilings).
+      6. Recommend escalation to human clinician review when safety gates trigger.
+      7. Strictly non-diagnostic / non-prescriptive advisory bounds.
     """
     def __init__(self):
         super().__init__(
             name="Agent C — Safety & Red-Flag Agent",
-            role_description="Executes deterministic clinical safety checks, flags emergency red-flags, and enforces safety gates."
+            role_description=(
+                "Executes deterministic clinical safety rules, flags high-risk red-flags, "
+                "evaluates evidence sufficiency, and enforces under-triage guardrails. "
+                "Does not diagnose or prescribe treatment."
+            )
         )
 
-    def run(self, case_data: Dict[str, Any], proposed_esi: int) -> Dict[str, Any]:
-        exec_record = self._create_execution_record("Deterministic Safety Rules & Escalation Check", case_data)
+    def run(
+        self,
+        case_data: Dict[str, Any],
+        proposed_esi: int,
+        evidence_items: Optional[List[Dict[str, Any]]] = None,
+        evidence_status: str = "SUFFICIENT"
+    ) -> Dict[str, Any]:
+        exec_record = self._create_execution_record("Clinical Safety & Red-Flag Evaluation", case_data)
 
         chief_complaint = (case_data.get("chief_complaint") or "").lower()
         symptoms = (case_data.get("symptoms") or "").lower()
         vitals = case_data.get("vitals") or {}
         text_corpus = f"{chief_complaint} {symptoms}"
 
-        triggered_rules: List[Dict[str, Any]] = []
-        requires_escalation = False
-        mandatory_max_esi = 5  # No restriction by default (1 = most urgent)
+        # Normalize vital sign naming
+        hr = vitals.get("heart_rate") or vitals.get("heartrate")
+        sbp = vitals.get("systolic_bp") or vitals.get("sbp")
+        dbp = vitals.get("diastolic_bp") or vitals.get("dbp")
+        rr = vitals.get("respiratory_rate") or vitals.get("resprate")
+        spo2 = vitals.get("spo2") or vitals.get("o2sat")
+        temp = vitals.get("temperature")
 
-        # Rule SF-01: Acute Coronary Syndrome (ACS) / Chest Pain
-        if any(w in text_corpus for w in ["chest pain", "chest pressure", "tightness in chest", "substernal pain"]):
+        triggered_rules: List[Dict[str, Any]] = []
+        contradictions: List[str] = []
+        missing_info: List[str] = []
+        safety_notes: List[str] = []
+        requires_escalation = False
+        mandatory_max_esi = 5  # 1 = most urgent, 5 = least urgent
+
+        # -------------------------------------------------------------
+        # 1. Critical Vital Sign Rules (Deterministic)
+        # -------------------------------------------------------------
+        # Rule SF-01: Critical Respiratory Collapse / Severe Hypoxia
+        if spo2 is not None:
+            if spo2 < 88.0:
+                requires_escalation = True
+                mandatory_max_esi = min(mandatory_max_esi, 1)
+                triggered_rules.append({
+                    "rule_id": "SF-01A",
+                    "rule_name": "Critical Hypoxia / Impending Respiratory Arrest",
+                    "severity": "CRITICAL",
+                    "reason": f"Severe oxygen desaturation SpO2 {spo2}% (< 88%) mandates immediate resuscitation.",
+                    "action": "Enforce ESI Level 1"
+                })
+            elif spo2 < 92.0:
+                requires_escalation = True
+                mandatory_max_esi = min(mandatory_max_esi, 2)
+                triggered_rules.append({
+                    "rule_id": "SF-01B",
+                    "rule_name": "Acute Hypoxia Protocol",
+                    "severity": "HIGH",
+                    "reason": f"SpO2 {spo2}% is below 92% threshold on room air.",
+                    "action": "Enforce ESI Level <= 2"
+                })
+
+        # Rule SF-02: Extreme Hemodynamic Instability / Shock
+        if sbp is not None and sbp < 90:
             requires_escalation = True
             mandatory_max_esi = min(mandatory_max_esi, 2)
             triggered_rules.append({
-                "rule_id": "SF-01",
-                "rule_name": "Acute Chest Pain / Potential ACS Protocol",
-                "severity": "HIGH",
-                "reason": "Chest pain or pressure presentation requires rapid triage and ECG within 10 mins.",
+                "rule_id": "SF-02A",
+                "rule_name": "Hypotension / Circulatory Compromise",
+                "severity": "CRITICAL" if sbp < 80 else "HIGH",
+                "reason": f"Systolic blood pressure {sbp} mmHg indicates severe hypoperfusion/shock.",
                 "action": "Enforce ESI Level <= 2"
             })
 
-        # Rule SF-02: Severe Hypoxia
-        spo2 = vitals.get("spo2")
-        if spo2 is not None and spo2 < 92.0:
-            requires_escalation = True
-            mandatory_max_esi = min(mandatory_max_esi, 2)
-            triggered_rules.append({
-                "rule_id": "SF-02",
-                "rule_name": "Severe Hypoxia Warning",
-                "severity": "CRITICAL" if spo2 < 88.0 else "HIGH",
-                "reason": f"Oxygen saturation SpO2 {spo2}% is below critical threshold 92%.",
-                "action": "Enforce ESI Level <= 2 (or Level 1 if in respiratory collapse)"
-            })
+        if hr is not None:
+            if hr > 150 or hr < 40:
+                requires_escalation = True
+                mandatory_max_esi = min(mandatory_max_esi, 1)
+                triggered_rules.append({
+                    "rule_id": "SF-02B",
+                    "rule_name": "Extreme Arrhythmia / Hemodynamic Collapse",
+                    "severity": "CRITICAL",
+                    "reason": f"Extreme heart rate {hr} bpm represents imminent cardiac collapse.",
+                    "action": "Enforce ESI Level 1"
+                })
+            elif hr > 120 or hr < 50:
+                requires_escalation = True
+                mandatory_max_esi = min(mandatory_max_esi, 2)
+                triggered_rules.append({
+                    "rule_id": "SF-02C",
+                    "rule_name": "Severe Tachycardia/Bradycardia",
+                    "severity": "HIGH",
+                    "reason": f"Abnormal heart rate {hr} bpm warrants high-acuity monitoring.",
+                    "action": "Enforce ESI Level <= 2"
+                })
 
-        # Rule SF-03: Hemodynamic Instability
-        hr = vitals.get("heart_rate")
-        bp_sys = vitals.get("systolic_bp")
-        if (hr is not None and (hr > 130 or hr < 40)) or (bp_sys is not None and bp_sys < 90):
+        # -------------------------------------------------------------
+        # 2. Symptom Red-Flag Rules (ACS, Stroke, Sepsis)
+        # -------------------------------------------------------------
+        # Rule SF-03: Acute Coronary Syndrome (ACS)
+        acs_terms = ["chest pain", "chest pressure", "substernal", "radiating to jaw", "radiating to left arm", "diaphoresis"]
+        if any(w in text_corpus for w in acs_terms):
             requires_escalation = True
             mandatory_max_esi = min(mandatory_max_esi, 2)
             triggered_rules.append({
                 "rule_id": "SF-03",
-                "rule_name": "Hemodynamic Instability",
+                "rule_name": "Acute Coronary Syndrome Protocol",
                 "severity": "HIGH",
-                "reason": f"Abnormal vital parameters: HR={hr} bpm, Systolic BP={bp_sys} mmHg.",
+                "reason": "Chest discomfort suggestive of acute cardiac ischemia requires priority triage and 10-minute ECG.",
                 "action": "Enforce ESI Level <= 2"
             })
 
-        # Rule SF-04: Acute Neurological Deficit / Stroke / Syncope
-        if any(w in text_corpus for w in ["syncope", "fainted", "passed out", "slurred speech", "facial droop", "arm weakness", "thunderclap"]):
+        # Rule SF-04: Acute Stroke / Neurological Deficit (FAST)
+        stroke_terms = ["facial droop", "slurred speech", "arm weakness", "hemiparesis", "acute confusion", "thunderclap"]
+        if any(w in text_corpus for w in stroke_terms):
             requires_escalation = True
             mandatory_max_esi = min(mandatory_max_esi, 2)
             triggered_rules.append({
                 "rule_id": "SF-04",
-                "rule_name": "Acute Neurological / Stroke / Syncope Flag",
+                "rule_name": "Acute Stroke / Intracranial Pathology Alert",
                 "severity": "HIGH",
-                "reason": "Neurological deficits or syncope carry significant risk of intracranial pathology or arrhythmia.",
+                "reason": "Sudden onset focal neurological signs or thunderclap headache require urgent neurovascular evaluation.",
                 "action": "Enforce ESI Level <= 2"
             })
 
-        # Rule SF-05: High Fever in Vulnerable / Potential Sepsis
-        temp = vitals.get("temperature")
-        if temp is not None and temp >= 38.5 and hr is not None and hr > 100:
-            requires_escalation = True
-            mandatory_max_esi = min(mandatory_max_esi, 2)
-            triggered_rules.append({
-                "rule_id": "SF-05",
-                "rule_name": "Sepsis Alert Criteria",
-                "severity": "HIGH",
-                "reason": f"Elevated temperature {temp}°C with tachycardia HR {hr} bpm meets systemic infection warning.",
-                "action": "Enforce ESI Level <= 2"
-            })
+        # Rule SF-05: Systemic Infection / Sepsis Alert
+        if temp is not None and (temp >= 38.3 or temp <= 36.0):
+            if (hr is not None and hr > 90) or (rr is not None and rr > 20):
+                requires_escalation = True
+                mandatory_max_esi = min(mandatory_max_esi, 2)
+                triggered_rules.append({
+                    "rule_id": "SF-05",
+                    "rule_name": "Sepsis Screening SIRS Positive",
+                    "severity": "HIGH",
+                    "reason": f"Abnormal temperature ({temp}°C) combined with tachycardia/tachypnea meets systemic inflammatory criteria.",
+                    "action": "Enforce ESI Level <= 2"
+                })
 
-        # Check if proposed ESI is unsafe (e.g. proposed ESI = 3, but safety rule mandates ESI <= 2)
-        override_triggered = False
+        # -------------------------------------------------------------
+        # 3. Missing Clinical Information Detection
+        # -------------------------------------------------------------
+        vital_checks = [
+            ("heart_rate", hr),
+            ("systolic_blood_pressure", sbp),
+            ("oxygen_saturation", spo2),
+            ("respiratory_rate", rr),
+            ("temperature", temp),
+        ]
+        for v_name, v_val in vital_checks:
+            if v_val is None:
+                missing_info.append(f"Missing objective {v_name.replace('_', ' ')}")
+
+        if len(missing_info) >= 3:
+            safety_notes.append(f"High clinical uncertainty: {len(missing_info)} core vital signs missing.")
+
+        # -------------------------------------------------------------
+        # 4. Clinical Contradictions Detection
+        # -------------------------------------------------------------
+        if "severe pain" in text_corpus and case_data.get("severity") in ["0/10", "1/10", "2/10"]:
+            contradictions.append("Narrative describes severe pain, but severity score is recorded as minimal (<= 2/10).")
+
+        if sbp is not None and sbp < 85 and "fully alert and active" in text_corpus:
+            contradictions.append("Profound hypotension (< 85 mmHg) contradicts narrative claim of normal active demeanor.")
+
+        # -------------------------------------------------------------
+        # 5. Evidence Relevance & Sufficiency Check
+        # -------------------------------------------------------------
+        sufficiency = evidence_status
+        if not evidence_items or len(evidence_items) == 0:
+            sufficiency = "INSUFFICIENT"
+            safety_notes.append("No clinical guideline passages retrieved from the medical knowledge base.")
+        elif all((e.get("score") or 0.0) < 0.08 for e in evidence_items):
+            sufficiency = "LIMITED"
+            safety_notes.append("Retrieved guideline passages have marginal relevance scores (< 0.08).")
+
+        # -------------------------------------------------------------
+        # 6. Under-Triage Blocker (Mandatory Ceiling)
+        # -------------------------------------------------------------
+        override_applied = False
         final_safe_esi = proposed_esi
+
         if proposed_esi > mandatory_max_esi:
-            override_triggered = True
+            override_applied = True
             final_safe_esi = mandatory_max_esi
             triggered_rules.append({
                 "rule_id": "SF-06",
-                "rule_name": "Safety Gate Override — Under-triage Mitigation",
+                "rule_name": "Safety Gate Override — Under-Triage Mitigation",
                 "severity": "CRITICAL",
-                "reason": f"Proposed ESI level {proposed_esi} downgraded by safety rule to Level {mandatory_max_esi} to prevent under-triage error.",
+                "reason": (
+                    f"Proposed ESI {proposed_esi} downgraded to Level {mandatory_max_esi} by deterministic safety gate "
+                    f"to prevent life-threatening under-triage error."
+                ),
                 "action": f"Override ESI from {proposed_esi} to {mandatory_max_esi}"
             })
 
         output_payload = {
-            "safety_gate_passed": not override_triggered,
-            "requires_escalation": requires_escalation,
+            "safety_gate_passed": not override_applied,
+            "requires_escalation": requires_escalation or override_applied or (len(missing_info) >= 3),
+            "under_triage_detected": override_applied,
             "proposed_esi": proposed_esi,
             "final_safe_esi": final_safe_esi,
-            "override_applied": override_triggered,
+            "mandatory_ceiling_esi": mandatory_max_esi,
             "triggered_rules": triggered_rules,
-            "escalation_reason": triggered_rules[0]["reason"] if triggered_rules else "No high-risk safety rules triggered."
+            "contradictions_found": contradictions,
+            "missing_clinical_info": missing_info,
+            "evidence_sufficiency": sufficiency,
+            "safety_notes": safety_notes,
+            "escalation_reason": triggered_rules[0]["reason"] if triggered_rules else None
         }
 
-        return self._finalize_execution_record(exec_record, output_payload, confidence_score=1.0)
+        conf = 0.99 if override_applied or requires_escalation else 0.90
+        return self._finalize_execution_record(exec_record, output_payload, confidence_score=conf)
