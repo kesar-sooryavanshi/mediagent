@@ -123,6 +123,34 @@ class TriageAgent(BaseAgent):
             err_detail = ml_prediction.get("error", "Service unavailable")
             rationale += f" [ML XGBoost Model]: Prediction status {ml_prediction.get('status')} ({err_detail}). Triage decision rules active."
 
+        # 5. Phase B: Real LLM Clinical Reasoning (never overrides deterministic ESI 1-2 vital triggers)
+        from app.core.llm_client import llm_client
+        from app.core.prompts import TRIAGE_PROMPT_TEMPLATE
+        from app.schemas.agent_io import TriageLLMOutput
+
+        ev_snippets = "; ".join(
+            f"[{e.get('source_identifier', 'GUIDELINE')}] {(e.get('content') or '')[:140]}"
+            for e in (retrieved_evidence or [])[:3]
+        ) or "None retrieved"
+        triage_prompt = TRIAGE_PROMPT_TEMPLATE.format(
+            chief_complaint=case_data.get("chief_complaint", "Unspecified"),
+            symptoms=case_data.get("symptoms", "None"),
+            onset_duration=case_data.get("onset_duration", "Unspecified"),
+            medical_history=case_data.get("medical_history", "None reported"),
+            vitals=vitals or "None recorded",
+            ml_summary=ml_prediction.get("class_label") if ml_prediction.get("status") == "SUCCESS" else "Unavailable",
+            evidence_summary=ev_snippets,
+        )
+        llm_out, llm_meta = llm_client.generate_structured(triage_prompt, TriageLLMOutput)
+        llm_reasoning = None
+        if llm_out is not None:
+            # Allow LLM to escalate acuity (lower ESI number), never downgrade emergent deterministic vital triggers
+            if not vital_triggers:
+                final_esi = min(final_esi, llm_out.proposed_esi) if llm_out.proposed_esi < final_esi else llm_out.proposed_esi
+                priority = priority_map.get(final_esi, "MEDIUM")
+            llm_reasoning = llm_out.model_dump()
+            rationale = f"{rationale} [LLM Clinical Reasoning ({llm_meta.model})]: {llm_out.clinical_reasoning}"
+
         # Uncertainty Calculation
         has_missing_vitals = not vitals or not any(vitals.values())
         uncertainty_score = 0.35 if has_missing_vitals else 0.10
@@ -138,7 +166,9 @@ class TriageAgent(BaseAgent):
             "vital_triggers": vital_triggers,
             "uncertainty_score": round(uncertainty_score, 2),
             "confidence_score": round(1.0 - uncertainty_score, 2),
-            "ml_model_prediction": ml_prediction
+            "ml_model_prediction": ml_prediction,
+            "llm_reasoning": llm_reasoning,
+            "llm_telemetry": llm_meta.model_dump(),
         }
 
         return self._finalize_execution_record(exec_record, output_payload, confidence_score=1.0 - uncertainty_score)

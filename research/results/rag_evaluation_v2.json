@@ -1,0 +1,143 @@
+{
+  "dataset_size": 15,
+  "in_scope_queries": 13,
+  "out_of_scope_queries": 2,
+  "chunking_comparison": {
+    "fixed": {
+      "precision_at_3": 0.641,
+      "recall_at_3": 1.0,
+      "mrr": 1.0,
+      "ndcg_at_3": 1.5421,
+      "context_relevance": 0.4316,
+      "citation_correctness": 1.0,
+      "extractive_faithfulness": 1.0,
+      "unsupported_rejection_rate": 1.0,
+      "mean_latency_ms": 3.876,
+      "chunk_count": 17
+    },
+    "recursive": {
+      "precision_at_3": 0.7692,
+      "recall_at_3": 1.0,
+      "mrr": 1.0,
+      "ndcg_at_3": 1.7445,
+      "context_relevance": 0.4503,
+      "citation_correctness": 1.0,
+      "extractive_faithfulness": 1.0,
+      "unsupported_rejection_rate": 1.0,
+      "mean_latency_ms": 3.765,
+      "chunk_count": 23
+    },
+    "semantic": {
+      "precision_at_3": 0.641,
+      "recall_at_3": 1.0,
+      "mrr": 1.0,
+      "ndcg_at_3": 1.5522,
+      "context_relevance": 0.4366,
+      "citation_correctness": 1.0,
+      "extractive_faithfulness": 1.0,
+      "unsupported_rejection_rate": 1.0,
+      "mean_latency_ms": 3.882,
+      "chunk_count": 19
+    }
+  },
+  "embedding_comparison": {
+    "tfidf": {
+      "precision_at_3": 0.7949,
+      "recall_at_3": 1.0,
+      "mrr": 1.0,
+      "ndcg_at_3": 1.8031,
+      "context_relevance": 0.2856,
+      "citation_correctness": 1.0,
+      "extractive_faithfulness": 1.0,
+      "unsupported_rejection_rate": 1.0,
+      "mean_latency_ms": 2.649,
+      "embedding_dimension": 734,
+      "index_build_ms": 8.57
+    },
+    "svd_dense": {
+      "precision_at_3": 0.7949,
+      "recall_at_3": 1.0,
+      "mrr": 1.0,
+      "ndcg_at_3": 1.793,
+      "context_relevance": 0.5602,
+      "citation_correctness": 1.0,
+      "extractive_faithfulness": 1.0,
+      "unsupported_rejection_rate": 1.0,
+      "mean_latency_ms": 2.636,
+      "embedding_dimension": 22,
+      "index_build_ms": 361.16
+    },
+    "medical_weighted": {
+      "precision_at_3": 0.7436,
+      "recall_at_3": 1.0,
+      "mrr": 1.0,
+      "ndcg_at_3": 1.7161,
+      "context_relevance": 0.309,
+      "citation_correctness": 1.0,
+      "extractive_faithfulness": 1.0,
+      "unsupported_rejection_rate": 1.0,
+      "mean_latency_ms": 3.115,
+      "embedding_dimension": 726,
+      "index_build_ms": 9.97
+    }
+  },
+  "retrieval_comparison": {
+    "dense": {
+      "precision_at_3": 0.7436,
+      "recall_at_3": 1.0,
+      "mrr": 1.0,
+      "ndcg_at_3": 1.7161,
+      "context_relevance": 0.309,
+      "citation_correctness": 1.0,
+      "extractive_faithfulness": 1.0,
+      "unsupported_rejection_rate": 1.0,
+      "mean_latency_ms": 2.819
+    },
+    "bm25": {
+      "precision_at_3": 0.7692,
+      "recall_at_3": 1.0,
+      "mrr": 1.0,
+      "ndcg_at_3": 1.7546,
+      "context_relevance": 0.6267,
+      "citation_correctness": 1.0,
+      "extractive_faithfulness": 1.0,
+      "unsupported_rejection_rate": 1.0,
+      "mean_latency_ms": 0.557
+    },
+    "hybrid": {
+      "precision_at_3": 0.7949,
+      "recall_at_3": 1.0,
+      "mrr": 1.0,
+      "ndcg_at_3": 1.8031,
+      "context_relevance": 0.485,
+      "citation_correctness": 1.0,
+      "extractive_faithfulness": 1.0,
+      "unsupported_rejection_rate": 1.0,
+      "mean_latency_ms": 3.473
+    }
+  },
+  "reranking_comparison": {
+    "without_reranker": {
+      "precision_at_3": 0.7949,
+      "recall_at_3": 1.0,
+      "mrr": 1.0,
+      "ndcg_at_3": 1.8031,
+      "context_relevance": 0.485,
+      "citation_correctness": 1.0,
+      "extractive_faithfulness": 1.0,
+      "unsupported_rejection_rate": 1.0,
+      "mean_latency_ms": 3.701
+    },
+    "with_reranker": {
+      "precision_at_3": 0.7692,
+      "recall_at_3": 1.0,
+      "mrr": 1.0,
+      "ndcg_at_3": 1.7546,
+      "context_relevance": 0.4456,
+      "citation_correctness": 1.0,
+      "extractive_faithfulness": 1.0,
+      "unsupported_rejection_rate": 1.0,
+      "mean_latency_ms": 4.018
+    }
+  }
+}

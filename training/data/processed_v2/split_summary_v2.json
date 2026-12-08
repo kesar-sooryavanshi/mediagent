@@ -1,0 +1,17 @@
+{
+  "strategy": "StratifiedGroupKFold(n_splits=5) on subject_id (80% Dev / 20% Hold-Out Test)",
+  "random_state": 42,
+  "dev": {
+    "encounters": 167,
+    "unique_patients": 46,
+    "class_0": 74,
+    "class_1": 93
+  },
+  "test": {
+    "encounters": 40,
+    "unique_patients": 10,
+    "class_0": 18,
+    "class_1": 22
+  },
+  "patient_overlap": 0
+}

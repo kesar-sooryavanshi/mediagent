@@ -135,17 +135,38 @@ class CriticAgent(BaseAgent):
             )
 
         # -------------------------------------------------------------
-        # 5. Formulate Formal Critic Verdict
+        # 5. Formulate Formal Critic Verdict (+ Phase B LLM Adversarial Audit)
         # -------------------------------------------------------------
+        from app.core.llm_client import llm_client
+        from app.core.prompts import CRITIC_PROMPT_TEMPLATE
+        from app.schemas.agent_io import CriticLLMOutput
+
+        ev_sources = [e.get("source_identifier", "UNKNOWN") for e in (evidence_items or [])]
+        critic_prompt = CRITIC_PROMPT_TEMPLATE.format(
+            case_summary=f"CC: {case_data.get('chief_complaint', '')}; Vitals: {vitals}",
+            triage_summary=f"Proposed ESI={recommended_esi}, Confidence={triage_confidence}",
+            ml_summary=ml_prediction or "Not called",
+            safety_summary=f"Safe ESI={final_safe_esi}, Rules={[r.get('rule_id') for r in safety_output.get('triggered_rules', [])]}",
+            evidence_sources=ev_sources or ["NONE"],
+        )
+        llm_critic, llm_meta = llm_client.generate_structured(critic_prompt, CriticLLMOutput)
+        if llm_critic is not None:
+            for c in llm_critic.contradictions:
+                if c not in contradictions:
+                    contradictions.append(f"[LLM Critic]: {c}")
+            for u in llm_critic.unsupported_claims:
+                if u not in unsupported_claims:
+                    unsupported_claims.append(f"[LLM Critic]: {u}")
+
         supported_ratio = round(supported_count / max(total_checks, 1), 2)
 
-        if contradictions or safety_output.get("under_triage_detected"):
+        if contradictions or safety_output.get("under_triage_detected") or (llm_critic and llm_critic.verdict == "REJECTED_NEEDS_REVIEW"):
             verdict = "REJECTED_NEEDS_REVIEW"
             explanation = (
                 f"Adversarial audit rejected consensus: {len(contradictions)} inter-agent contradictions detected. "
                 f"Under-triage or model conflict requires mandatory human clinician sign-off."
             )
-        elif len(missing_info) >= 3 or not has_evidence:
+        elif len(missing_info) >= 3 or not has_evidence or (llm_critic and llm_critic.verdict == "APPROVED_WITH_WARNINGS"):
             verdict = "APPROVED_WITH_WARNINGS"
             explanation = (
                 f"Audit passed with warnings: {len(missing_info)} vital signs missing or evidence is limited. "
@@ -164,7 +185,9 @@ class CriticAgent(BaseAgent):
             "missing_information": missing_info,
             "supported_claims_ratio": supported_ratio,
             "audited_claims": audited_claims,
-            "critic_explanation": explanation
+            "critic_explanation": explanation,
+            "llm_critic_audit": llm_critic.model_dump() if llm_critic else None,
+            "llm_telemetry": llm_meta.model_dump(),
         }
 
         conf = 0.95 if verdict == "APPROVED" else 0.80

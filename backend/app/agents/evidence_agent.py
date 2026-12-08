@@ -58,15 +58,28 @@ class EvidenceAgent(BaseAgent):
             {"chief_complaint": chief_complaint, "symptoms": symptoms}
         )
 
-        # Build multi-faceted query
+        # Build multi-faceted query (augmented by LLM query expansion when live)
+        from app.core.llm_client import llm_client
+        from app.core.prompts import EVIDENCE_QUERY_PROMPT_TEMPLATE
+        from app.schemas.agent_io import EvidenceQueryLLMOutput
+
         primary_query = self._build_query(chief_complaint, symptoms)
         secondary_query = self._build_secondary_query(chief_complaint, symptoms)
+
+        ev_prompt = EVIDENCE_QUERY_PROMPT_TEMPLATE.format(
+            chief_complaint=chief_complaint or "Unspecified",
+            symptoms=symptoms or "None",
+        )
+        llm_q_out, llm_meta = llm_client.generate_structured(ev_prompt, EvidenceQueryLLMOutput)
 
         # Primary retrieval
         primary_results = self._retrieve(primary_query, top_k=5, db_session=db_session)
 
-        # Secondary retrieval (broader) — fills gaps
+        # Secondary retrieval (broader + LLM-generated query if available)
         secondary_results = self._retrieve(secondary_query, top_k=3, db_session=db_session)
+        if llm_q_out is not None:
+            for lq in llm_q_out.search_queries[:2]:
+                secondary_results.extend(self._retrieve(lq, top_k=2, db_session=db_session))
 
         # Merge and de-duplicate by chunk id
         merged = self._merge_results(primary_results, secondary_results)
@@ -91,6 +104,8 @@ class EvidenceAgent(BaseAgent):
             "evidence_limitations": self._build_limitations(status, formatted),
             "retrieval_backend": vector_store.embedding_backend,
             "corpus_size": vector_store.total_chunks,
+            "llm_query_expansion": llm_q_out.model_dump() if llm_q_out else None,
+            "llm_telemetry": llm_meta.model_dump(),
         }
 
         conf = 0.95 if status == "SUFFICIENT" else (0.70 if status == "LIMITED" else 0.50)

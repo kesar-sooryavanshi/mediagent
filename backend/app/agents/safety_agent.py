@@ -212,6 +212,31 @@ class SafetyAgent(BaseAgent):
                 "action": f"Override ESI from {proposed_esi} to {mandatory_max_esi}"
             })
 
+        # -------------------------------------------------------------
+        # 7. Phase B: LLM Supplementary Safety Audit (advisory only; never relaxes rules)
+        # -------------------------------------------------------------
+        from app.core.llm_client import llm_client
+        from app.core.prompts import SAFETY_PROMPT_TEMPLATE
+        from app.schemas.agent_io import SafetyLLMOutput
+
+        safety_prompt = SAFETY_PROMPT_TEMPLATE.format(
+            case_summary=f"CC: {case_data.get('chief_complaint', '')}; Symptoms: {case_data.get('symptoms', '')}; Meds: {case_data.get('medications', 'None')}; Allergies: {case_data.get('allergies', 'None')}; Vitals: {vitals}",
+            proposed_esi=proposed_esi,
+            triggered_rules=[r["rule_id"] for r in triggered_rules],
+            evidence_status=sufficiency,
+        )
+        llm_safety, llm_meta = llm_client.generate_structured(safety_prompt, SafetyLLMOutput)
+        if llm_safety is not None:
+            for rf in llm_safety.additional_red_flags:
+                safety_notes.append(f"[LLM Safety Flag]: {rf}")
+            for cw in llm_safety.contraindication_warnings:
+                safety_notes.append(f"[LLM Contraindication Warning]: {cw}")
+            for mi in llm_safety.missing_critical_info:
+                if mi not in missing_info:
+                    missing_info.append(mi)
+            if llm_safety.recommended_escalation:
+                requires_escalation = True
+
         output_payload = {
             "safety_gate_passed": not override_applied,
             "requires_escalation": requires_escalation or override_applied or (len(missing_info) >= 3),
@@ -224,7 +249,9 @@ class SafetyAgent(BaseAgent):
             "missing_clinical_info": missing_info,
             "evidence_sufficiency": sufficiency,
             "safety_notes": safety_notes,
-            "escalation_reason": triggered_rules[0]["reason"] if triggered_rules else None
+            "escalation_reason": triggered_rules[0]["reason"] if triggered_rules else None,
+            "llm_safety_audit": llm_safety.model_dump() if llm_safety else None,
+            "llm_telemetry": llm_meta.model_dump(),
         }
 
         conf = 0.99 if override_applied or requires_escalation else 0.90

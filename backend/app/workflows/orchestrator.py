@@ -226,6 +226,21 @@ class MultiAgentOrchestrator:
         db.add(audit_report)
         db.commit()
 
+        # Aggregate LLM telemetry across all agent steps
+        llm_steps = [
+            log["output_payload"]["llm_telemetry"]
+            for log in execution_logs
+            if isinstance(log.get("output_payload"), dict) and log["output_payload"].get("llm_telemetry")
+        ]
+        llm_usage_summary = {
+            "total_calls": len(llm_steps),
+            "live_llm_calls": sum(1 for s in llm_steps if s.get("mode") == "LIVE_LLM"),
+            "fallback_calls": sum(1 for s in llm_steps if s.get("mode") == "DETERMINISTIC_FALLBACK"),
+            "total_tokens": sum(s.get("total_tokens", 0) for s in llm_steps),
+            "total_latency_ms": round(sum(s.get("latency_ms", 0.0) for s in llm_steps), 2),
+            "total_estimated_cost_usd": round(sum(s.get("estimated_cost_usd", 0.0) for s in llm_steps), 6),
+        }
+
         return {
             "case_id": case.id,
             "case_number": case.case_number,
@@ -234,6 +249,7 @@ class MultiAgentOrchestrator:
             "report_id": report.id,
             "verification_status": report.verification_status,
             "consensus_result": consensus_result,
+            "llm_usage_summary": llm_usage_summary,
             "execution_logs": execution_logs
         }
 

@@ -358,13 +358,29 @@ class ReportAgent(BaseAgent):
             "limitations": section_i
         }
 
-        # Narrative Summary Assembly
+        # Narrative Summary Assembly (+ Phase B LLM Decision-Support Synthesis)
+        from app.core.llm_client import llm_client
+        from app.core.prompts import REPORT_PROMPT_TEMPLATE
+        from app.schemas.agent_io import ReportLLMOutput
+
+        rep_prompt = REPORT_PROMPT_TEMPLATE.format(
+            case_summary=f"{case_number}: {chief_complaint} ({symptoms})",
+            final_esi=triage_recommendation,
+            ml_summary=section_c.get("predicted_acuity_category", "N/A"),
+            safety_summary=safety_output.get("escalation_reason") or "No acute safety override",
+            critic_summary=critic_output.get("critic_verdict", "APPROVED"),
+            evidence_sources=[e.get("source_identifier") for e in structured_evidence] if isinstance(structured_evidence, list) else [],
+        )
+        llm_rep, llm_meta = llm_client.generate_structured(rep_prompt, ReportLLMOutput)
+
         summary = (
-            f"Case {case_number} evaluated via MediAgent 6-Agent Clinical Architecture. "
-            f"Chief Complaint: '{chief_complaint}'. "
-            f"Consensus assigned {triage_recommendation} (Priority: {priority}). "
-            f"ML Prediction: {section_c.get('predicted_acuity_category', 'N/A')}. "
-            f"Review Status: {section_h['review_status']}."
+            llm_rep.executive_summary if llm_rep else (
+                f"Case {case_number} evaluated via MediAgent 6-Agent Clinical Architecture. "
+                f"Chief Complaint: '{chief_complaint}'. "
+                f"Consensus assigned {triage_recommendation} (Priority: {priority}). "
+                f"ML Prediction: {section_c.get('predicted_acuity_category', 'N/A')}. "
+                f"Review Status: {section_h['review_status']}."
+            )
         )
 
         base_rationale = triage_output.get("rationale", "")
@@ -385,7 +401,9 @@ class ReportAgent(BaseAgent):
             "verification_status": critic_output.get("verification_status", "VERIFIED"),
             "review_status": section_h["review_status"],
             "structured_sections": structured_sections,
-            "disclaimer": "CLINICAL DECISION SUPPORT SYSTEM — LICENSED CLINICIAN VERIFICATION & SIGN-OFF REQUIRED"
+            "llm_synthesis": llm_rep.model_dump() if llm_rep else None,
+            "llm_telemetry": llm_meta.model_dump(),
+            "disclaimer": "AI-GENERATED CLINICAL DECISION SUPPORT SYSTEM (NOT A DIAGNOSIS) — LICENSED CLINICIAN VERIFICATION & SIGN-OFF REQUIRED"
         }
 
         return self._finalize_execution_record(exec_record, report_payload, confidence_score=0.98)

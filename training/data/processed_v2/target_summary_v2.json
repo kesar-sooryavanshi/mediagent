@@ -1,0 +1,19 @@
+{
+  "raw_dir": "C:\\Users\\Pintoo Kumar\\OneDrive\\Desktop\\Projects\\mediagent\\mimic-iv-ed-demo-2.2\\mediagent-taining\\ed",
+  "total_encounters": 222,
+  "supervised_encounters": 207,
+  "excluded_unassigned_encounters": 15,
+  "unique_patients_supervised": 56,
+  "esi_class_distribution_1_to_5": {
+    "1.0": 18,
+    "2.0": 97,
+    "3.0": 90,
+    "4.0": 2,
+    "5.0": 0
+  },
+  "binary_target_distribution": {
+    "0_standard_or_low_acuity_esi_3_5": 92,
+    "1_high_acuity_esi_1_2": 115,
+    "high_acuity_prevalence": 0.5556
+  }
+}

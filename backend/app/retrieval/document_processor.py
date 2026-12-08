@@ -98,6 +98,109 @@ def chunk_text(
     return chunks
 
 
+def recursive_character_chunking(
+    text: str,
+    max_chars: int = 1200,
+    overlap_chars: int = 180,
+) -> List[str]:
+    """
+    Hierarchical separator-aware chunking (\n\n -> \n -> '. ' -> ' ')
+    to preserve clinical paragraph and sentence boundaries.
+    """
+    text = text.strip()
+    if not text:
+        return []
+    if len(text) <= max_chars:
+        return [text]
+
+    separators = ["\n\n", "\n", ". ", " "]
+    def _split(segment: str, sep_idx: int) -> List[str]:
+        if len(segment) <= max_chars or sep_idx >= len(separators):
+            return [segment]
+        sep = separators[sep_idx]
+        parts = segment.split(sep)
+        if len(parts) == 1:
+            return _split(segment, sep_idx + 1)
+        out: List[str] = []
+        buf = ""
+        for part in parts:
+            candidate = f"{buf}{sep}{part}" if buf else part
+            if len(candidate) <= max_chars:
+                buf = candidate
+            else:
+                if buf:
+                    out.append(buf.strip())
+                if len(part) > max_chars:
+                    out.extend(_split(part, sep_idx + 1))
+                    buf = ""
+                else:
+                    buf = part
+        if buf:
+            out.append(buf.strip())
+        return out
+
+    raw_chunks = _split(text, 0)
+    if overlap_chars <= 0 or len(raw_chunks) <= 1:
+        return raw_chunks
+    overlapped = [raw_chunks[0]]
+    for i in range(1, len(raw_chunks)):
+        tail = raw_chunks[i - 1][-overlap_chars:].strip()
+        overlapped.append(f"{tail} {raw_chunks[i]}".strip())
+    return overlapped
+
+
+def semantic_chunking(
+    text: str,
+    similarity_threshold: float = 0.15,
+    max_sentences_per_chunk: int = 6,
+) -> List[str]:
+    """
+    Sentence-level semantic breakpoint chunking using TF-IDF cosine similarity
+    between consecutive sentences.
+    """
+    sentences = [s.strip() for s in re.split(r"(?<=[.!?])\s+", text.strip()) if s.strip()]
+    if len(sentences) <= 2:
+        return [text.strip()] if text.strip() else []
+
+    from sklearn.feature_extraction.text import TfidfVectorizer
+    from sklearn.metrics.pairwise import cosine_similarity
+
+    vec = TfidfVectorizer(stop_words="english")
+    try:
+        mat = vec.fit_transform(sentences)
+    except ValueError:
+        return [text.strip()]
+
+    chunks: List[str] = []
+    current: List[str] = [sentences[0]]
+    for i in range(1, len(sentences)):
+        sim = float(cosine_similarity(mat[i - 1], mat[i])[0, 0])
+        if (sim < similarity_threshold and len(current) >= 2) or len(current) >= max_sentences_per_chunk:
+            chunks.append(" ".join(current))
+            current = [sentences[i]]
+        else:
+            current.append(sentences[i])
+    if current:
+        chunks.append(" ".join(current))
+    return chunks
+
+
+def extract_section_heading(text: str, fallback: str = "") -> str:
+    """Detect markdown or capitalized section heading from chunk start."""
+    for line in text.splitlines()[:3]:
+        s = line.strip()
+        if s.startswith("#"):
+            return s.lstrip("#").strip()[:120]
+        if 4 <= len(s) <= 80 and s.isupper():
+            return s.title()
+    return fallback
+
+
+def compute_document_sha256(file_bytes: bytes) -> str:
+    """SHA-256 fingerprint for exact duplicate detection."""
+    return hashlib.sha256(file_bytes).hexdigest()
+
+
 # ---------------------------------------------------------------------------
 # Metadata extraction heuristics
 # ---------------------------------------------------------------------------
@@ -160,6 +263,9 @@ def process_document(
     document_type: str = "UPLOADED",
     chunk_size: int = 400,
     overlap: int = 80,
+    chunk_strategy: str = "recursive",
+    doc_version: str = "1.0",
+    existing_hashes: Optional[set] = None,
 ) -> Dict[str, Any]:
     """
     Full RAG ingestion pipeline for a single document.
@@ -220,9 +326,15 @@ def process_document(
     final_publisher = publisher.strip() or heuristics.get("inferred_publisher") or "Unknown Publisher"
     final_date = publication_date.strip() or heuristics.get("inferred_year") or ""
 
+    # Duplicate detection via SHA-256
+    sha256_hash = compute_document_sha256(file_bytes)
+    if existing_hashes and sha256_hash in existing_hashes:
+        return {"status": "DUPLICATE", "error": "Document already ingested (matching SHA-256).", "sha256": sha256_hash}
+
     # Stable source identifier from title + content hash
     content_hash = hashlib.md5(all_text.encode("utf-8", errors="replace")).hexdigest()[:8].upper()
     source_identifier = re.sub(r"[^A-Z0-9_]", "_", final_title.upper())[:30] + f"_{content_hash}"
+    pub_year = (re.search(r"\b(19\d{2}|20\d{2})\b", final_date) or [None])[0] or ""
 
     # Build chunks per page for page-level attribution
     chunks = []
@@ -231,27 +343,45 @@ def process_document(
         page_text = page["text"]
         if not page_text.strip():
             continue
-        page_chunks = chunk_text(page_text, chunk_size=chunk_size, overlap=overlap)
+        if chunk_strategy == "semantic":
+            page_chunks = semantic_chunking(page_text)
+        elif chunk_strategy == "recursive":
+            page_chunks = recursive_character_chunking(page_text, max_chars=max(400, chunk_size * 4), overlap_chars=max(60, overlap * 3))
+        else:
+            page_chunks = chunk_text(page_text, chunk_size=chunk_size, overlap=overlap)
         if not page_chunks:
-            # Treat whole page text as one chunk if short
             page_chunks = [page_text] if page_text.strip() else []
 
         for raw_chunk in page_chunks:
+            sec_heading = extract_section_heading(raw_chunk, fallback=f"Page {page['page_number']}")
+            cid = f"{source_identifier}_v{doc_version}_c{chunk_index}"
             chunks.append({
+                "chunk_id": cid,
+                "document_id": source_identifier,
                 "chunk_index": chunk_index,
                 "page_number": page["page_number"],
                 "content": raw_chunk,
                 "word_count": len(raw_chunk.split()),
                 "document_title": final_title,
                 "source_identifier": source_identifier,
-                "section": f"Page {page['page_number']}",
+                "section": sec_heading,
+                "section_heading": sec_heading,
                 "publication_date": final_date,
+                "publication_year": pub_year,
                 "publisher": final_publisher,
                 "source_url": source_url.strip(),
                 "document_type": document_type,
+                "doc_version": doc_version,
                 "chunk_metadata": {
+                    "chunk_id": cid,
+                    "document_id": source_identifier,
                     "chunk_index": chunk_index,
                     "page_number": page["page_number"],
+                    "section_heading": sec_heading,
+                    "publication_year": pub_year,
+                    "doc_version": doc_version,
+                    "chunk_strategy": chunk_strategy,
+                    "sha256": sha256_hash,
                     "content_hash": content_hash,
                     "source_url": source_url.strip(),
                     "publisher": final_publisher,
